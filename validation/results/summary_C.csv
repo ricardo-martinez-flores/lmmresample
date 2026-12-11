@@ -1,0 +1,3 @@
+"scenario","method","n_sim","rejection_5pct","mc_95"
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",400,0.045,"[0.025, 0.065]"
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",400,0.038,"[0.019, 0.056]"

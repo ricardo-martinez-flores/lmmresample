@@ -2,7 +2,7 @@
 #
 # When the relabelled variable (e.g. a participant-level biomarker) is
 # correlated with covariates in the model (e.g. age and sex), permuting it
-# breaks that correlation and the test is no longer valid. The Smith
+# breaks that correlation and the test is no longer exact. The Smith
 # procedure (Winkler et al., 2014) orthogonalises the variable with respect to
 # the covariates at the level of the units, and permutes the residual: the
 # covariates keep their values and their association with the response.
@@ -77,7 +77,7 @@ smith_adjust <- function(model, data, variable, covariates, unit,
 
 # Inform when a relabelled variable is correlated (|r| >= 0.2 at the unit
 # level) with another numeric unit-level variable of the model and no
-# covariates were given: relabelling it alone is then not valid.
+# covariates were given: relabelling it alone is then not exact.
 check_unit_confounds <- function(model, data, variable, unit) {
   if (is.null(unit) || !unit %in% names(data) ||
       !is.numeric(data[[variable]])) {
@@ -101,7 +101,7 @@ check_unit_confounds <- function(model, data, variable, unit) {
     cli::cli_inform(c(
       "!" = "{.field {variable}} is correlated with {.field {flagged}} across
              units.",
-      "i" = "Relabelling {.field {variable}} also breaks that correlation.
+      "i" = "Relabelling {.field {variable}} alone also breaks that correlation.
              If {.field {flagged}} {?is a covariate/are covariates}, pass
              {.code covariates = ~ {paste(flagged, collapse = ' + ')}} (Smith
              procedure)."

@@ -1,0 +1,801 @@
+"scenario","method","p"
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.18
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.21
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.33
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.43
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.62
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.6
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.64
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.56
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.24
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.3
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.83
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.88
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.07
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.15
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.53
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.55
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.66
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.67
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.36
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.49
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.47
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.43
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.44
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.37
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.52
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.53
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.22
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.2
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.05
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.01
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.03
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.08
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.37
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.41
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.14
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.09
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.89
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.91
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.46
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.6
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.91
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.96
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.02
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.06
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.44
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.54
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.34
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.32
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.62
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.69
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.88
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.84
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.29
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.32
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.38
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.36
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.19
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.16
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.81
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.75
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.63
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.59
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.42
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.38
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.46
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.47
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.09
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.11
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.47
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.45
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.2
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.24
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.5
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.48
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.49
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.47
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.02
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.02
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.79
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.83
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.84
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.75
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.2
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.15
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.39
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.42
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.92
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.92
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.17
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.16
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.67
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.76
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.19
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.14
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.66
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.75
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.11
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.11
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.47
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.48
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.42
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.38
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.88
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.83
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.22
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.24
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.13
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.1
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.62
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.73
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.42
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.54
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.17
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.15
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.55
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.51
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.21
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.2
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.82
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.77
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.19
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.1
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.31
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.28
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.3
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.28
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.53
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.56
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.7
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.76
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.6
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.56
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.02
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.01
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.46
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.37
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.74
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.74
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.41
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.54
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.34
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.43
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.43
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.49
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.24
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.18
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.37
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.31
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.89
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.87
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.54
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.51
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.95
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.92
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.18
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.19
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.61
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.7
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.31
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.34
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.15
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.15
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.96
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.94
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.87
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.86
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.81
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.88
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.02
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.04
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.73
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.71
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.15
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.21
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.48
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.45
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.99
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.99
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.3
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.2
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.03
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.01
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.45
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.43
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",1
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.99
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.98
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",1
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.88
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.95
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.91
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.91
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.61
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.68
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.05
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.05
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.18
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.17
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.1
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.15
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.68
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.65
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.79
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.81
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.7
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.67
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.51
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.46
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.35
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.29
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.76
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.68
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.13
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.13
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.17
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.14
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.39
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.31
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.57
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.6
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.48
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.49
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.89
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.91
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.57
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.64
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.16
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.18
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.19
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.12
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.26
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.33
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.48
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.41
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.89
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.94
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.13
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.16
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.67
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.69
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.41
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.42
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.64
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.68
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.72
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.8
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.8
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.82
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.23
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.19
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.24
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.29
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.57
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.63
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.51
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.56
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.77
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.73
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.75
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.78
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.11
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.1
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.64
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.65
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.12
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.05
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.17
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.2
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.64
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.63
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.96
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.96
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.29
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.34
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.65
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.62
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.71
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.83
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.12
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.1
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.38
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.41
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.16
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.2
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.04
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.07
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.94
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.9
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.74
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.71
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.93
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.94
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.1
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.14
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.45
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.46
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.26
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.23
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.62
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.64
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.41
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.3
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.01
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.01
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.27
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.32
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.27
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.32
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.61
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.58
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.58
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.66
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.19
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.32
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.32
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.41
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.67
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.64
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.27
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.32
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.14
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.21
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.12
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.13
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.22
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.23
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.56
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.65
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.52
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.62
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.53
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.51
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.07
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.05
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.92
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.95
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.75
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.65
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.73
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.75
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.17
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.13
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.57
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.68
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.41
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.41
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.27
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.25
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.93
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.95
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.16
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.17
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.92
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.94
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.46
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.52
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.25
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.26
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.2
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.24
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.83
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.87
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.04
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.05
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.25
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.26
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.58
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.53
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.25
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.28
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.85
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.71
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.99
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",1
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.47
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.55
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",1
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",1
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.24
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.25
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.52
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.51
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.43
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.34
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.55
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.54
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.78
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.77
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.38
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.44
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.52
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.56
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.95
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.99
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.51
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.45
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.21
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.17
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.85
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.9
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.27
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.25
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.37
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.36
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.21
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.16
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.7
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.75
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.66
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.65
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.68
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.58
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.4
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.5
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.85
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.85
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.06
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.04
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.79
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.69
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.27
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.22
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.64
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.58
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.67
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.72
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.54
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.6
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.45
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.51
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.96
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.91
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.62
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.54
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.51
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.51
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.57
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.53
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.96
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.98
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.39
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.29
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.55
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.55
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.63
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.63
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.52
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.5
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.46
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.49
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.68
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.67
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.24
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.26
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.73
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.75
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.32
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.34
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.07
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.04
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.28
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.37
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.32
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.36
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.44
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.35
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.92
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.94
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.07
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.12
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.46
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.52
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.01
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.05
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.34
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.31
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.33
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.3
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.45
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.43
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.41
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.43
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.08
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.12
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.39
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.4
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.92
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.94
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.66
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.59
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.75
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.71
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.37
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.39
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.75
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.81
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.82
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.84
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.82
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.86
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.59
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.5
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.42
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.38
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.3
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.26
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.6
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.63
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.56
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.51
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.26
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.32
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.44
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.4
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.67
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.66
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.58
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.61
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.07
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.11
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.87
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.87
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.76
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.75
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.34
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.29
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.96
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.93
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.91
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.89
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.84
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.83
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.74
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.71
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.7
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.56
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.8
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.76
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.76
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.74
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.45
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.33
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.4
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.49
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.79
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.76
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.13
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.12
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.59
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.54
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.66
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.73
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.96
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.94
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.99
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.99
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.81
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.87
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.86
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.87
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.11
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.05
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.6
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.58
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.4
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.41
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.22
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.23
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.57
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.54
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.9
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.92
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.16
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.09
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.27
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.24
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.13
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.11
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.52
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.59
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",1
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",1
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.43
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.38
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.8
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.84
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.86
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.79
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.12
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.07
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.33
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.34
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.89
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.88
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.99
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.98
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.9
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.93
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.3
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.24
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.32
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.3
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.68
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.81
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.91
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.85
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.2
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.1
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.6
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.55
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.98
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.98
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.29
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.33
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.88
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.87
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.99
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.98
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.08
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.07
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.97
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.96
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.82
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.74
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.21
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.25
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.27
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.19
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.07
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.05
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.83
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.8
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.01
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.02
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.24
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.25
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.75
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.78
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.77
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.75
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.65
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.69
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.95
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.88
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.36
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.33
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.96
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.93
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.11
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.13
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.65
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.75
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.39
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.38
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.69
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.74
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.91
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.89
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.19
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.19
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.03
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.06
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.9
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.69
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.15
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.17
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.22
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.25
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.82
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.83
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.97
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.98
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.24
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.35
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.84
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.83
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.45
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.53
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.99
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",1
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.75
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.79
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.92
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.85
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.84
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.85
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.76
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.78
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.97
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.98
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.73
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.7
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.6
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.64
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.46
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.43
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.02
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.01
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.68
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.73
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.94
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.94
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.48
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.48
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.4
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.32
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.93
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.91
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.59
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.65
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.9
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.87
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.07
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.08
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.06
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.05
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.07
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.08
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.44
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.41
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.48
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.51
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.13
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.1
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.91
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.94
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.53
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.41
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.87
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.86
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.09
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.06
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.91
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.9
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.16
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.12
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.5
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.39
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",1
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",1
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.52
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.72
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.69
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.68
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.64
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.57
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.13
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.13
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.64
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.63
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.48
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.46
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.91
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.87
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.2
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.23
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.59
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.66
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.87
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.86
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.62
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.65
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.41
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.24
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.75
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.67
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.7
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.67
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.41
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.44
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.36
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.37
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.21
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.19
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.47
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.51
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.79
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.79
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.49
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.61
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.7
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.52
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.73
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.65
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.52
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.62
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.36
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.36
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.25
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.21
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.53
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.64
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.79
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.81
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.16
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.17
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.43
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.39
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel, no covariates",0.19
+"C: cond:bio, strong confounding with age (r ~ 0.85)","relabel + Smith (~ age)",0.18

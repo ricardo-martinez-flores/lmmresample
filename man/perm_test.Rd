@@ -159,7 +159,9 @@ has a main effect, the test is approximate; check it in your design with
 
 When the relabelled variable is correlated with covariates in the model
 (e.g. a biomarker with age and sex), relabelling it alone also breaks
-that correlation and the test is not valid. With
+that correlation, so the permuted data sets no longer resemble the
+observed one and the test is not exact (in our simulations, with the
+covariates in the model, it was slightly conservative). With
 \code{covariates = ~ age + sex}, the variable is first orthogonalised with
 respect to the covariates at the level of the units, and its residual is
 used in the model and permuted, while the covariates keep their values

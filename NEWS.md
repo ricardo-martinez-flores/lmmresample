@@ -15,9 +15,9 @@
 * New argument `covariates` in `perm_test()` and `perm_spec()` (Smith
   procedure; Winkler et al., 2014): the relabelled variable is orthogonalised
   with respect to unit-level covariates in the model (e.g. `~ age + sex`) and
-  its residual is permuted. Without it, a message is given when the
-  relabelled variable is correlated with another unit-level variable of the
-  model.
+  its residual is permuted, keeping its correlation with the covariates.
+  Without it, a message is given when the relabelled variable is correlated
+  with another unit-level variable of the model.
 * `perm_spec()` accepts several terms of the same model (one test each,
   labelled `name/term`). With relabelling, the model is refitted once per
   permutation for all its terms.
