@@ -122,7 +122,9 @@ make_refitter <- function(model, formula = NULL, call = rlang::caller_env()) {
   args <- as.list(cl)[-1]
   args$data <- NULL
   args <- lapply(args, function(a) eval(a, env))
-  args$formula <- if (is.null(formula)) stats::formula(model) else formula
+  args$formula <- slim_formula(
+    if (is.null(formula)) stats::formula(model) else formula
+  )
   if (is_mixed(model) && isTRUE(getOption("lmmresample.fast", TRUE))) {
     # Start from the variance parameters of the original fit (same model
     # only) and skip lme4's derivative-based convergence check, which is
@@ -135,10 +137,46 @@ make_refitter <- function(model, formula = NULL, call = rlang::caller_env()) {
     }
   }
   args$data <- quote(.lmmr_data)
-  refit_call <- as.call(c(list(fun), args))
+  refit_function(as.call(c(list(fun), args)))
+}
+
+# The refitter is built here, outside make_refitter(), so that its
+# environment holds only the call: the fitted model is not copied to every
+# parallel worker with it.
+refit_function <- function(refit_call) {
+  force(refit_call)
   function(newdata) {
     eval(refit_call, list(.lmmr_data = newdata), baseenv())
   }
+}
+
+# Keep in the environment of a formula only the objects the formula uses.
+# A formula created inside a function carries that function's whole frame
+# (often the data and fitted models), which would otherwise be serialized
+# to every parallel worker. Objects named in the formula that are found in
+# the formula's environment, or in its enclosing environments up to the
+# global environment, are copied to a new environment whose parent is the
+# global environment.
+slim_formula <- function(f) {
+  env <- environment(f)
+  if (is.null(env) || identical(env, globalenv()) || identical(env, baseenv()) ||
+      identical(env, emptyenv()) || isNamespace(env)) {
+    return(f)
+  }
+  keep <- new.env(parent = globalenv())
+  for (v in unique(all.names(f))) {
+    e <- env
+    while (!identical(e, globalenv()) && !identical(e, emptyenv()) &&
+           !isNamespace(e)) {
+      if (exists(v, envir = e, inherits = FALSE)) {
+        assign(v, get(v, envir = e, inherits = FALSE), envir = keep)
+        break
+      }
+      e <- parent.env(e)
+    }
+  }
+  environment(f) <- keep
+  f
 }
 
 # Packages that provide the fitting function (e.g. lme4 for lmer()) and the
@@ -170,8 +208,13 @@ refit_packages <- function(...) {
     c(fit_pkg, s4_pkg, found)
   }))
   pkgs <- unique(stats::na.omit(unname(pkgs)))
+  # lmmresample itself is only needed when a formula uses one of its
+  # functions, such as centred_ns()
+  own <- any(vapply(models, function(model) {
+    "centred_ns" %in% all.names(stats::formula(model))
+  }, logical(1)))
   setdiff(pkgs, c("base", "stats", "methods", "utils", "graphics",
-                  "grDevices", "lmmresample"))
+                  "grDevices", if (!own) "lmmresample"))
 }
 
 # Refit, recording convergence problems instead of failing.
@@ -299,24 +342,100 @@ resolve_coef <- function(model, term, coef = NULL, call = rlang::caller_env()) {
   coef
 }
 
-# Run the refits over a matrix of permuted unit indices, in parallel through
-# the future framework. `make_data(b)` returns the data for replicate b.
+# Data of replicate b, as a function built here so that its environment
+# holds only the engine's data function and the draws (and not, e.g., the
+# fitted model of the caller), since it is sent to every parallel worker.
+replicate_data <- function(make_data, draws) {
+  force(make_data)
+  force(draws)
+  function(b) make_data(draws, b)
+}
+
+# Run the refits of replicates `idx` in parallel through the future
+# framework. `make_data(b)` returns the data for replicate b.
 run_refits <- function(refit, make_data, B, coefs, type = "t",
-                       packages = character(0)) {
+                       packages = character(0), idx = seq_len(B)) {
   use_progress <- requireNamespace("progressr", quietly = TRUE)
-  run <- function() {
-    if (use_progress) p <- progressr::progressor(steps = B)
-    future.apply::future_lapply(seq_len(B), function(b) {
-      res <- safe_refit(refit, make_data(b), coefs, type)
-      if (use_progress) p()
-      res
-    }, future.seed = FALSE, future.packages = packages)
-  }
-  results <- run()
+  p <- if (use_progress) progressr::progressor(steps = length(idx)) else NULL
+  results <- future.apply::future_lapply(
+    idx, refit_worker(refit, make_data, coefs, type, p),
+    future.seed = FALSE, future.packages = packages
+  )
   nm <- if (type == "chi2") "chi2" else coefs
   stats <- matrix(vapply(results, function(r) r$stat, numeric(length(nm))),
                   ncol = length(nm), byrow = TRUE,
                   dimnames = list(NULL, nm))
   status <- vapply(results, function(r) r$status, character(1))
   list(stats = stats, status = status)
+}
+
+refit_worker <- function(refit, make_data, coefs, type, progress = NULL) {
+  force(refit); force(make_data); force(coefs); force(type); force(progress)
+  function(b) {
+    res <- safe_refit(refit, make_data(b), coefs, type)
+    if (!is.null(progress)) progress()
+    res
+  }
+}
+
+# Refits with optional sequential stopping (Besag & Clifford, 1991): the
+# permutations are run in batches, in their original order, and the run
+# stops as soon as `h` permuted statistics are at least as extreme as the
+# observed one. Without `h`, all B refits are run in a single batch.
+run_sequential <- function(refit, make_data, B, coefs, type, packages,
+                           observed, alternative, h = NULL) {
+  if (is.null(h)) {
+    res <- run_refits(refit, make_data, B, coefs, type, packages)
+    res$stopped <- FALSE
+    return(res)
+  }
+  batch <- sequential_batch()
+  done <- 0L
+  stats <- NULL
+  status <- character(0)
+  repeat {
+    idx <- seq.int(done + 1L, min(B, done + batch))
+    res <- run_refits(refit, make_data, B, coefs, type, packages, idx = idx)
+    stats <- rbind(stats, res$stats)
+    status <- c(status, res$status)
+    done <- max(idx)
+    s <- stats[, 1]
+    ok <- !is.na(s) & !status %in% c("failed", "nonconverged")
+    n_extreme <- count_extreme(observed, s[ok], alternative)
+    if (n_extreme >= h) {
+      # Keep the permutations up to the one that reached h exceedances
+      ext <- cumsum(ok & is_extreme(observed, s, alternative))
+      last <- which(ext >= h)[1]
+      return(list(stats = stats[seq_len(last), , drop = FALSE],
+                  status = status[seq_len(last)], stopped = TRUE))
+    }
+    if (done >= B) break
+  }
+  list(stats = stats, status = status, stopped = FALSE)
+}
+
+# Permutations per batch in sequential runs: enough to keep every worker
+# busy, at least 100.
+sequential_batch <- function() {
+  workers <- if (requireNamespace("future", quietly = TRUE)) {
+    tryCatch(future::nbrOfWorkers(), error = function(e) 1L)
+  } else {
+    1L
+  }
+  if (!is.finite(workers)) workers <- 1L
+  max(100L, 10L * as.integer(workers))
+}
+
+is_extreme <- function(observed, null, alternative) {
+  tol <- 1e-8 * max(1, abs(observed))
+  out <- switch(alternative,
+    two.sided = abs(null) >= abs(observed) - tol,
+    greater = null >= observed - tol,
+    less = null <= observed + tol
+  )
+  out & !is.na(out)
+}
+
+count_extreme <- function(observed, null, alternative) {
+  sum(is_extreme(observed, null, alternative))
 }

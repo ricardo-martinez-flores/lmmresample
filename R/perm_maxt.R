@@ -1,8 +1,15 @@
-#' Specify one test for a family of permutation tests
+#' Specify tests for a family of permutation tests
 #'
-#' Pairs a fitted model with the term tested in it, for use in [perm_maxt()].
+#' Pairs a fitted model with the term or terms tested in it, for use in
+#' [perm_maxt()].
 #'
 #' @inheritParams perm_test
+#' @param term Fixed-effect term(s) to test. Several terms of the same model
+#'   give one test each; with relabelling they share one refit per
+#'   permutation.
+#' @param coef Optional coefficient(s) of `term` (only with a single term).
+#' @param family If `FALSE`, the tests are run with the same permutations
+#'   but kept out of the family-wise correction (e.g. secondary outcomes).
 #' @return An object of class `lmmr_spec`.
 #' @seealso [perm_maxt()]
 #' @examples
@@ -10,23 +17,38 @@
 #'                 n_trials = 6, seed = 1)
 #' perm_spec(lm(y ~ condition + participant, data = d), "condition")
 #' @export
-perm_spec <- function(model, term, coef = NULL, data = NULL) {
+perm_spec <- function(model, term, coef = NULL, data = NULL, variable = NULL,
+                      covariates = NULL, family = TRUE) {
   check_model(model)
-  check_column_name(term, "term")
+  if (!is.character(term) || length(term) < 1 || anyNA(term) ||
+      any(!nzchar(term)) || anyDuplicated(term)) {
+    cli::cli_abort("{.arg term} must be a character vector of distinct term
+                    labels.")
+  }
   if (!is.null(coef) && (!is.character(coef) || anyNA(coef))) {
     cli::cli_abort("{.arg coef} must be a character vector of coefficient
                     names.")
   }
+  if (!is.null(coef) && length(term) > 1) {
+    cli::cli_abort("{.arg coef} can only be given with a single term.")
+  }
+  if (!is.logical(family) || length(family) != 1 || is.na(family)) {
+    cli::cli_abort("{.arg family} must be {.code TRUE} or {.code FALSE}.")
+  }
   data <- model_data(model, data)
-  term_info(model, term)
-  structure(list(model = model, term = term, coef = coef, data = data),
+  for (t in term) term_info(model, t)
+  structure(list(model = model, term = term, coef = coef, data = data,
+                 variable = variable, covariates = covariates,
+                 family = family),
             class = "lmmr_spec")
 }
 
 #' @export
 print.lmmr_spec <- function(x, ...) {
-  cat("<test specification> `", x$term, "` in a ", class(x$model)[1],
-      " model of `", deparse(stats::formula(x$model)[[2]]), "`\n", sep = "")
+  cat("<test specification> ", paste0("`", x$term, "`", collapse = ", "),
+      " in a ", class(x$model)[1], " model of `",
+      deparse(stats::formula(x$model)[[2]]), "`",
+      if (!isTRUE(x$family)) " (outside the family)", "\n", sep = "")
   invisible(x)
 }
 
@@ -45,9 +67,16 @@ print.lmmr_spec <- function(x, ...) {
 #' the same trials of the same participants). Two resampling methods are
 #' available, as in [perm_test()]:
 #'
-#' * `"relabel"`: the values of the tested variable are reassigned among
-#'   units. All specifications must then test the same variable, with the
-#'   same values in every data set.
+#' * `"relabel"`: the values of one variable are reassigned among units,
+#'   with the same permutation in every model. All specifications must
+#'   relabel the same variable, with the same values for the same units (for
+#'   example a participant-level biomarker in models of several outcomes). The
+#'   tested terms may be the variable itself or its interactions with
+#'   variables that change within units (e.g. `"condition:biomarker"`), and a
+#'   specification may test several terms of the same model, which is then
+#'   refitted once per permutation. See [perm_test()] for the hypothesis
+#'   tested when the variable appears in interactions, and for covariates
+#'   (Smith procedure).
 #' * `"freedman-lane"`: the residuals of each reduced model are permuted or
 #'   sign-flipped with the same draw for every model. Specifications may test
 #'   different terms, including interactions and effects adjusted for
@@ -79,12 +108,17 @@ print.lmmr_spec <- function(x, ...) {
 #'   the single-step procedure and controls the family-wise error rate under
 #'   the same conditions.
 #'
+#' Tests created with `perm_spec(..., family = FALSE)` are run with the same
+#' permutations and get unadjusted p-values, but are left out of the family
+#' (their adjusted p-value is `NA`).
+#'
 #' Adjusted p-values use the Phipson and Smyth (2010) correction. Permutations
 #' in which any model failed to fit are excluded and counted. Tests are
 #' two-sided.
 #'
 #' @param ... Named test specifications created with [perm_spec()]. Names are
-#'   used to label the tests.
+#'   used to label the tests; a specification with several terms gives one
+#'   test per term, labelled `name/term`.
 #' @param unit,exchange,time,B,seed As in [perm_test()].
 #' @param method Resampling method: `"auto"`, `"relabel"` or
 #'   `"freedman-lane"`. See Details.
@@ -121,6 +155,24 @@ print.lmmr_spec <- function(x, ...) {
 #'   B = 99, seed = 1
 #' )
 #' res
+#'
+#' # A participant-level variable and its interaction with condition, in two
+#' # outcome models, with one permutation of participants for all tests
+#' dm <- sim_blocks("mixed", level = "trial", n_participants = 16,
+#'                  n_trials = 6, seed = 2)
+#' dm$score <- ave(as.numeric(dm$group == "patient"), dm$participant) +
+#'   rnorm(16)[as.integer(factor(dm$participant))]
+#' dm$cond <- ifelse(dm$condition == "B", 0.5, -0.5)
+#' if (requireNamespace("lme4", quietly = TRUE)) {
+#'   m1 <- lme4::lmer(y ~ cond * score + (1 | participant), data = dm)
+#'   m2 <- lme4::lmer(peak ~ cond * score + (1 | participant), data = dm)
+#'   perm_maxt(
+#'     mean = perm_spec(m1, c("score", "cond:score")),
+#'     peak = perm_spec(m2, c("score", "cond:score")),
+#'     unit = "participant", exchange = exch_free(), method = "relabel",
+#'     B = 99, seed = 1
+#'   )
+#' }
 #' @export
 perm_maxt <- function(...,
                       unit,
@@ -138,21 +190,43 @@ perm_maxt <- function(...,
   check_count(B, "B", min = 1)
   specs <- list(...)
   check_specs(specs)
-  k <- length(specs)
 
-  tests <- lapply(specs, function(s) {
-    resolve_test(s$model, s$data, s$term, s$coef, method)
-  })
-  methods <- vapply(tests, function(t) t$method, character(1))
-  if (method == "auto" && length(unique(methods)) > 1) {
-    tests <- lapply(specs, function(s) {
-      resolve_test(s$model, s$data, s$term, s$coef, "freedman-lane")
+  # One row per test: specification, term and resolved test
+  tests <- do.call(c, lapply(seq_along(specs), function(i) {
+    s <- specs[[i]]
+    lapply(s$term, function(t) {
+      list(spec = i, term = t,
+           label = if (length(s$term) > 1) paste0(names(specs)[i], "/", t)
+                   else names(specs)[i])
+    })
+  }))
+  resolve_all <- function(m) {
+    lapply(tests, function(t) {
+      s <- specs[[t$spec]]
+      resolve_test(s$model, s$data, t$term, s$coef, m, variable = s$variable,
+                   unit = unit, covariates = s$covariates)
     })
   }
-  resampling <- tests[[1]]$method
-  types <- vapply(tests, function(t) t$type, character(1))
-  if (combine == "auto") combine <- if (all(types == "t")) "max-t" else "min-p"
-  if (combine == "max-t" && any(types != "t")) {
+  resolved <- resolve_all(method)
+  methods <- vapply(resolved, function(r) r$method, character(1))
+  if (method == "auto" && length(unique(methods)) > 1) {
+    resolved <- resolve_all("freedman-lane")
+  }
+  resampling <- resolved[[1]]$method
+  k <- length(tests)
+  labels <- vapply(tests, function(t) t$label, character(1))
+  if (anyDuplicated(labels)) {
+    cli::cli_abort("Test labels must be unique: {.val {labels[duplicated(labels)]}}.")
+  }
+  types <- vapply(resolved, function(r) r$type, character(1))
+  in_family <- vapply(tests, function(t) specs[[t$spec]]$family, logical(1))
+  if (sum(in_family) < 1) {
+    cli::cli_abort("At least one specification must be in the family.")
+  }
+  if (combine == "auto") {
+    combine <- if (all(types[in_family] == "t")) "max-t" else "min-p"
+  }
+  if (combine == "max-t" && any(types[in_family] != "t")) {
     cli::cli_abort(c(
       "With {.code combine = \"max-t\"} every tested term must have a single
        coefficient.",
@@ -161,69 +235,92 @@ perm_maxt <- function(...,
     ))
   }
   if (resampling == "relabel") {
-    terms <- unique(vapply(specs, function(s) s$term, character(1)))
-    if (length(terms) > 1) {
+    vars <- unique(vapply(resolved, function(r) r$variable, character(1)))
+    if (length(vars) > 1) {
       cli::cli_abort(c(
-        "With relabelling, all specifications must test the same variable.",
-        "x" = "Found {.val {terms}}.",
+        "With relabelling, all specifications must relabel the same
+         variable.",
+        "x" = "Found {.val {vars}}.",
         "i" = "Use {.code method = \"freedman-lane\"} to test different
                terms."
       ))
     }
   }
 
-  engines <- lapply(seq_len(k), function(j) {
-    build_engine(specs[[j]]$model, specs[[j]]$data, specs[[j]]$term,
-                 tests[[j]], unit, exchange, time)
+  # Specifications with covariates use the orthogonalised variable (Smith)
+  for (i in seq_along(specs)) {
+    s <- specs[[i]]
+    if (resampling == "relabel" && !is.null(s$covariates)) {
+      adj <- smith_adjust(s$model, s$data, resolved[[which(vapply(
+        tests, function(t) t$spec, integer(1)) == i)[1]]]$variable,
+        s$covariates, unit)
+      specs[[i]]$model <- adj$model
+      specs[[i]]$data <- adj$data
+    }
+  }
+
+  # Refit groups: with relabelling, all terms of a specification share the
+  # resampled data and one refit; with Freedman-Lane each test resamples the
+  # residuals of its own reduced model.
+  spec_of <- vapply(tests, function(t) t$spec, integer(1))
+  group_of <- if (resampling == "relabel") spec_of else seq_len(k)
+  groups <- lapply(unique(group_of), function(g) {
+    j <- which(group_of == g)
+    s <- specs[[spec_of[j[1]]]]
+    list(tests = j,
+         engine = build_engine(s$model, s$data, tests[[j[1]]]$term,
+                               resolved[[j[1]]], unit, exchange, time),
+         model = s$model)
   })
-  ref <- engines[[1]]
+  ref <- groups[[1]]$engine
   check_permutation_space(ref$space, B, exchange, unit)
-  for (j in seq_len(k)[-1]) {
-    check_same_engine_units(ref, engines[[j]], names(specs)[j], resampling)
+  for (g in groups[-1]) {
+    check_same_engine_units(ref, g$engine, labels[g$tests[1]], resampling)
   }
 
   observed <- vapply(seq_len(k), function(j) {
+    m <- specs[[spec_of[j]]]$model
     if (types[j] == "chi2") {
-      wald_chi2(specs[[j]]$model, tests[[j]]$coefs)[[1]]
+      wald_chi2(m, resolved[[j]]$coefs)[[1]]
     } else {
-      abs(coef_stats(specs[[j]]$model, tests[[j]]$coefs)[[1]])
+      abs(coef_stats(m, resolved[[j]]$coefs)[[1]])
     }
   }, numeric(1))
   if (anyNA(observed)) {
     cli::cli_abort("The observed statistic is not available for
-                    {.val {names(specs)[is.na(observed)]}}.")
+                    {.val {labels[is.na(observed)]}}.")
   }
 
   draws_ref <- with_seed(seed, ref$draw(B))
-  draws <- lapply(engines, function(e) e$translate(draws_ref, ref))
-  refits <- lapply(specs, function(s) make_refitter(s$model))
+  jobs <- lapply(groups, function(g) {
+    list(refit = make_refitter(g$model),
+         make_data = replicate_data(g$engine$make_data,
+                                    g$engine$translate(draws_ref, ref)),
+         coefs = lapply(g$tests, function(j) resolved[[j]]$coefs),
+         types = types[g$tests])
+  })
+  order_tests <- unlist(lapply(groups, function(g) g$tests))
 
   use_progress <- requireNamespace("progressr", quietly = TRUE)
-  if (use_progress) p <- progressr::progressor(steps = B)
-  results <- future.apply::future_lapply(seq_len(B), function(b) {
-    out <- lapply(seq_len(k), function(j) {
-      safe_refit(refits[[j]], engines[[j]]$make_data(draws[[j]], b),
-                 tests[[j]]$coefs, types[j])
-    })
-    if (use_progress) p()
-    out
-  }, future.seed = FALSE,
-  future.packages = do.call(refit_packages, lapply(specs, function(s) s$model)))
+  p <- if (use_progress) progressr::progressor(steps = B) else NULL
+  results <- future.apply::future_lapply(
+    seq_len(B), maxt_worker(jobs, p),
+    future.seed = FALSE,
+    future.packages = do.call(refit_packages,
+                              lapply(groups, function(g) g$model))
+  )
 
-  null <- matrix(NA_real_, nrow = B, ncol = k,
-                 dimnames = list(NULL, names(specs)))
+  null <- matrix(NA_real_, nrow = B, ncol = k, dimnames = list(NULL, labels))
   status <- matrix(NA_character_, nrow = B, ncol = k,
-                   dimnames = list(NULL, names(specs)))
+                   dimnames = list(NULL, labels))
   for (b in seq_len(B)) {
-    for (j in seq_len(k)) {
-      r <- results[[b]][[j]]
-      status[b, j] <- r$status
-      if (!r$status %in% c("failed", "nonconverged")) {
-        null[b, j] <- abs(r$stat[[1]])
-      }
-    }
+    st <- results[[b]]$stat
+    ss <- results[[b]]$status
+    status[b, order_tests] <- ss
+    keep <- !ss %in% c("failed", "nonconverged")
+    null[b, order_tests[keep]] <- abs(st[keep])
   }
-  complete <- stats::complete.cases(null)
+  complete <- stats::complete.cases(null[, in_family, drop = FALSE])
   if (sum(!complete) / B > 0.05) {
     cli::cli_warn(c(
       "{sum(!complete)} of {B} permutations ({round(100 * sum(!complete) / B)}%)
@@ -231,37 +328,41 @@ perm_maxt <- function(...,
       "i" = "Consider simplifying the random-effects structure."
     ))
   }
-  null_used <- null[complete, , drop = FALSE]
 
   p_unadj <- vapply(seq_len(k), function(j) {
-    perm_pvalue(observed[j], null_used[, j], "greater")
+    ok <- if (in_family[j]) complete else !is.na(null[, j])
+    perm_pvalue(observed[j], null[ok, j], "greater")
   }, numeric(1))
-  p_adj <- if (combine == "max-t") {
-    maxt_adjust(observed, null_used, adjust)
+  null_used <- null[complete, in_family, drop = FALSE]
+  p_adj <- rep(NA_real_, k)
+  p_adj[in_family] <- if (combine == "max-t") {
+    maxt_adjust(observed[in_family], null_used, adjust)
   } else {
-    minp_adjust(observed, null_used, adjust)
+    minp_adjust(observed[in_family], null_used, adjust)
   }
 
   structure(
     list(
       results = data.frame(
-        test = names(specs),
-        term = vapply(specs, function(s) s$term, character(1)),
-        coef = vapply(tests, function(t) paste(t$coefs, collapse = ", "),
+        test = labels,
+        term = vapply(tests, function(t) t$term, character(1)),
+        coef = vapply(resolved, function(t) paste(t$coefs, collapse = ", "),
                       character(1)),
         stat = ifelse(types == "chi2",
-                      paste0("chi2(", vapply(tests, function(t) {
+                      paste0("chi2(", vapply(resolved, function(t) {
                         length(t$coefs)
                       }, integer(1)), ")"), "|t|"),
         statistic = unname(observed),
         p.value = p_unadj,
         p.adjusted = p_adj,
+        in_family = in_family,
         row.names = NULL
       ),
       null = null,
       status = status,
-      term = paste(unique(vapply(specs, function(s) s$term, character(1))),
+      term = paste(unique(vapply(tests, function(t) t$term, character(1))),
                    collapse = ", "),
+      variable = if (resampling == "relabel") resolved[[1]]$variable else NULL,
       unit = unit,
       exchange = exchange,
       method = resampling,
@@ -277,6 +378,32 @@ perm_maxt <- function(...,
     ),
     class = "lmmr_maxt"
   )
+}
+
+# Function run by the workers for each permutation: one refit per group,
+# and the statistics of all the tests of the group from that refit. Built
+# here so that its environment holds only the refit jobs (not the models).
+maxt_worker <- function(jobs, progress = NULL) {
+  force(jobs); force(progress)
+  function(b) {
+    out <- lapply(jobs, function(job) {
+      res <- safe_fit(job$refit, job$make_data(b))
+      st <- vapply(seq_along(job$coefs), function(i) {
+        if (is.null(res$fit)) return(NA_real_)
+        if (job$types[i] == "chi2") {
+          wald_chi2(res$fit, job$coefs[[i]])[[1]]
+        } else {
+          coef_stats(res$fit, job$coefs[[i]])[[1]]
+        }
+      }, numeric(1))
+      ss <- rep(res$status, length(st))
+      ss[is.na(st) & ss == "ok"] <- "failed"
+      list(stat = st, status = ss)
+    })
+    if (!is.null(progress)) progress()
+    list(stat = unlist(lapply(out, `[[`, "stat")),
+         status = unlist(lapply(out, `[[`, "status")))
+  }
 }
 
 # All engines in a family must resample the same units with the same blocks.
@@ -388,6 +515,9 @@ print.lmmr_maxt <- function(x, digits = 3, ...) {
   cat("\nFamily-wise permutation tests for `", x$term, "` (", x$combine,
       ", ", x$adjust, ")\n\n", sep = "")
   cat("Method:    ", method_label(x$method), "\n", sep = "")
+  if (!is.null(x$variable)) {
+    cat("Relabels:  `", x$variable, "`\n", sep = "")
+  }
   cat("Exchange:  ", format(x$exchange, unit = x$unit), " (", x$n_units,
       " units", if (!is.null(x$exchange$block)) {
         paste0(" in ", x$n_blocks, " blocks")
@@ -403,6 +533,9 @@ print.lmmr_maxt <- function(x, digits = 3, ...) {
     `p (family-wise)` = vapply(res$p.adjusted, format_p, character(1)),
     check.names = FALSE
   )
+  if (!is.null(res$in_family) && !all(res$in_family)) {
+    tab$`p (family-wise)`[!res$in_family] <- "(not in family)"
+  }
   print(tab, row.names = FALSE, right = FALSE)
   if (x$B < 1000) {
     cat("\nNote: fewer than 1000 permutations; treat these results as",

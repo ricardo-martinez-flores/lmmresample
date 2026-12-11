@@ -14,7 +14,8 @@ boot_ci(
   terms = NULL,
   B = 4999,
   seed = NULL,
-  data = NULL
+  data = NULL,
+  mc_tol = NULL
 )
 }
 \arguments{
@@ -46,6 +47,13 @@ state is left unchanged.}
 
 \item{data}{The data used to fit \code{model}, if it cannot be recovered from
 the model call.}
+
+\item{mc_tol}{Optional tolerance for an adaptive number of replicates.
+Replicates are run in batches (1000, then 500 at a time) until the Monte
+Carlo error of every interval limit is at most \code{mc_tol} times the width
+of its interval, or \code{B} replicates have been run. For example,
+\code{mc_tol = 0.02} stops when repeating the bootstrap would move each limit
+by about 2\% of the interval width. Not available for BCa intervals.}
 }
 \value{
 An object of class \code{lmmr_boot} with methods for \code{\link[=print]{print()}},
@@ -101,6 +109,12 @@ resampling would produce samples with unbalanced or empty groups. The
 expanded percentile interval then uses \eqn{G - S} degrees of freedom,
 where \eqn{S} is the number of strata. The wild bootstrap keeps the design
 fixed, so strata are not needed there and \code{strata} is ignored.
+
+The Monte Carlo error of each limit (element \code{mc_error}, and the last
+line of the printed output) is the standard error of the limit across
+repetitions of the bootstrap with different seeds, estimated from the
+order statistics around it. It shows whether \code{B} was large enough: a
+value of a few per cent of the interval width is negligible.
 
 The case bootstrap requires clusters to be the top level of the design.
 When the model contains random effects crossed with \code{cluster} (e.g. items

@@ -48,6 +48,12 @@
 #' where \eqn{S} is the number of strata. The wild bootstrap keeps the design
 #' fixed, so strata are not needed there and `strata` is ignored.
 #'
+#' The Monte Carlo error of each limit (element `mc_error`, and the last
+#' line of the printed output) is the standard error of the limit across
+#' repetitions of the bootstrap with different seeds, estimated from the
+#' order statistics around it. It shows whether `B` was large enough: a
+#' value of a few per cent of the interval width is negligible.
+#'
 #' The case bootstrap requires clusters to be the top level of the design.
 #' When the model contains random effects crossed with `cluster` (e.g. items
 #' shared by all participants), the intervals reflect sampling of clusters
@@ -73,6 +79,12 @@
 #'   state is left unchanged.
 #' @param data The data used to fit `model`, if it cannot be recovered from
 #'   the model call.
+#' @param mc_tol Optional tolerance for an adaptive number of replicates.
+#'   Replicates are run in batches (1000, then 500 at a time) until the Monte
+#'   Carlo error of every interval limit is at most `mc_tol` times the width
+#'   of its interval, or `B` replicates have been run. For example,
+#'   `mc_tol = 0.02` stops when repeating the bootstrap would move each limit
+#'   by about 2% of the interval width. Not available for BCa intervals.
 #'
 #' @return An object of class `lmmr_boot` with methods for [print()],
 #'   [confint()], [tidy()][generics::tidy] and [plot()].
@@ -112,12 +124,23 @@ boot_ci <- function(model,
                     terms = NULL,
                     B = 4999,
                     seed = NULL,
-                    data = NULL) {
+                    data = NULL,
+                    mc_tol = NULL) {
   call <- match.call()
   check_model(model)
   check_column_name(cluster, "cluster")
   resample <- match.arg(resample)
   ci <- match.arg(ci)
+  if (!is.null(mc_tol)) {
+    check_number(mc_tol, "mc_tol", min = 0, max = 1, min_inclusive = FALSE)
+    if (ci == "bca") {
+      cli::cli_abort(c(
+        "{.arg mc_tol} is not available for BCa intervals.",
+        "i" = "Use {.code ci = \"expanded\"} or {.code \"percentile\"}, or a
+               fixed {.arg B}."
+      ))
+    }
+  }
   check_number(level, "level", min = 0, max = 1, min_inclusive = FALSE)
   if (level >= 1) cli::cli_abort("{.arg level} must be smaller than 1.")
   check_count(B, "B", min = 2)
@@ -149,31 +172,59 @@ boot_ci <- function(model,
 
   ids <- with_seed(seed, make_data$draw(B))
   use_progress <- requireNamespace("progressr", quietly = TRUE)
-  if (use_progress) p <- progressr::progressor(steps = B)
-  results <- future.apply::future_lapply(seq_len(B), function(b) {
-    res <- safe_refit_estimates(refit, make_data$build(ids, b), terms)
-    if (use_progress) p()
-    res
-  }, future.seed = FALSE, future.packages = refit_packages(model))
-  boot <- matrix(vapply(results, function(r) r$est, numeric(length(terms))),
-                 ncol = length(terms), byrow = TRUE,
-                 dimnames = list(NULL, terms))
-  status <- vapply(results, function(r) r$status, character(1))
-  used <- stats::complete.cases(boot)
-  if (sum(!used) / B > 0.05) {
-    cli::cli_warn(c(
-      "{sum(!used)} of {B} bootstrap refits failed or did not converge and
-       were excluded.",
-      "i" = "Consider simplifying the random-effects structure."
-    ))
+  p <- if (use_progress) progressr::progressor(steps = B) else NULL
+  worker <- boot_worker(refit, replicate_data(make_data$build, ids), terms, p)
+  packages <- refit_packages(model)
+  run_batch <- function(idx) {
+    future.apply::future_lapply(idx, worker, future.seed = FALSE,
+                                future.packages = packages)
+  }
+  collect <- function(results) {
+    list(
+      boot = matrix(vapply(results, function(r) r$est, numeric(length(terms))),
+                    ncol = length(terms), byrow = TRUE,
+                    dimnames = list(NULL, terms)),
+      status = vapply(results, function(r) r$status, character(1))
+    )
   }
 
   # Jackknife (leave one cluster out) only needed for BCa acceleration
   jack <- if (ci == "bca") {
-    loso_refits(refit, data, cluster, terms,
-                packages = refit_packages(model))$estimates
+    loso_refits(refit, data, cluster, terms, packages = packages)$estimates
   } else {
     NULL
+  }
+
+  if (is.null(mc_tol)) {
+    rs <- collect(run_batch(seq_len(B)))
+  } else {
+    # Adaptive number of replicates: batches of the pre-drawn resamples, in
+    # order, until the Monte Carlo error of every interval limit is below
+    # mc_tol times the width of its interval (or B is reached)
+    results <- list()
+    done <- 0L
+    repeat {
+      size <- if (done == 0L) min(B, 1000L) else 500L
+      idx <- seq.int(done + 1L, min(B, done + size))
+      results <- c(results, run_batch(idx))
+      done <- max(idx)
+      rs <- collect(results)
+      tmp <- list(estimate = est[terms], boot = rs$boot, jackknife = jack,
+                  n_clusters = n_clusters, n_strata = n_strata)
+      mc <- boot_mc_error(tmp, ci, level)
+      if (done >= B || all(mc$relative <= mc_tol, na.rm = TRUE)) break
+    }
+  }
+  boot <- rs$boot
+  status <- rs$status
+  B_run <- nrow(boot)
+  used <- stats::complete.cases(boot)
+  if (sum(!used) / B_run > 0.05) {
+    cli::cli_warn(c(
+      "{sum(!used)} of {B_run} bootstrap refits failed or did not converge
+       and were excluded.",
+      "i" = "Consider simplifying the random-effects structure."
+    ))
   }
 
   out <- structure(
@@ -191,13 +242,27 @@ boot_ci <- function(model,
       n_strata = n_strata,
       B = B,
       B_used = sum(used),
+      B_run = B_run,
+      mc_tol = mc_tol,
       seed = seed,
       call = call
     ),
     class = "lmmr_boot"
   )
   out$intervals <- boot_intervals(out, ci, level)
+  out$mc_error <- boot_mc_error(out, ci, level)
   out
+}
+
+# Function run by the workers for each replicate, built outside boot_ci()
+# so that its environment does not carry the model and the data.
+boot_worker <- function(refit, make_data, terms, progress = NULL) {
+  force(refit); force(make_data); force(terms); force(progress)
+  function(b) {
+    res <- safe_refit_estimates(refit, make_data(b), terms)
+    if (!is.null(progress)) progress()
+    res
+  }
 }
 
 # Grouping columns of the random effects nested within `cluster`, which must
@@ -267,6 +332,9 @@ cluster_strata <- function(data, cluster, strata, call = rlang::caller_env()) {
 }
 
 case_resampler <- function(data, cluster, nested, stratum_of = NULL) {
+  # Force the arguments: unevaluated promises would keep the caller's
+  # environment (and its fitted model) in the functions sent to the workers
+  force(data); force(cluster); force(nested); force(stratum_of)
   cl <- as.character(data[[cluster]])
   ids <- unique(cl)
   rows_of <- split(seq_len(nrow(data)), factor(cl, levels = ids))
@@ -297,6 +365,7 @@ case_resampler <- function(data, cluster, nested, stratum_of = NULL) {
 }
 
 wild_resampler <- function(model, data, cluster) {
+  force(data); force(cluster)
   response <- response_name(model)
   xb <- if (is_mixed(model)) {
     as.vector(stats::predict(model, re.form = NA))
@@ -306,6 +375,7 @@ wild_resampler <- function(model, data, cluster) {
   e <- data[[response]] - xb
   cl <- match(as.character(data[[cluster]]), unique(as.character(data[[cluster]])))
   n_cl <- max(cl)
+  rm(model)  # not needed by the functions below, which go to the workers
   list(
     draw = function(B) {
       matrix(sample(c(-1L, 1L), n_cl * B, replace = TRUE), nrow = n_cl)
@@ -339,6 +409,45 @@ boot_intervals <- function(x, type, level) {
     )
     data.frame(term = cf, estimate = est, conf.low = lim[1],
                conf.high = lim[2], type = type, level = level)
+  })
+  out <- do.call(rbind, rows)
+  rownames(out) <- NULL
+  out
+}
+
+# Monte Carlo error of the interval limits: how much each limit would vary
+# if the bootstrap were repeated with another seed. For a limit at the
+# quantile q of n replicates, it is half the distance between the order
+# statistics at ranks n q -/+ sqrt(n q (1 - q)), a distribution-free
+# estimate of the standard error of a sample quantile. `relative` is the
+# larger of the two errors divided by the width of the interval. Not
+# computed for BCa intervals.
+boot_mc_error <- function(x, type, level) {
+  alpha <- (1 - level) / 2
+  probs <- switch(type,
+    expanded = expanded_probs(x$n_clusters, alpha,
+                              if (is.null(x$n_strata)) 1L else x$n_strata),
+    percentile = c(alpha, 1 - alpha),
+    basic = c(alpha, 1 - alpha),
+    bca = NULL
+  )
+  rows <- lapply(colnames(x$boot), function(cf) {
+    b <- sort(x$boot[, cf][!is.na(x$boot[, cf])])
+    n <- length(b)
+    if (is.null(probs) || n < 10) {
+      return(data.frame(term = cf, mc.se.low = NA_real_, mc.se.high = NA_real_,
+                        relative = NA_real_))
+    }
+    se <- vapply(probs, function(q) {
+      half <- sqrt(n * q * (1 - q))
+      lo <- max(1L, floor(n * q - half))
+      hi <- min(n, ceiling(n * q + half))
+      (b[hi] - b[lo]) / 2
+    }, numeric(1))
+    lim <- stats::quantile(b, probs, names = FALSE, type = 6)
+    width <- abs(lim[2] - lim[1])
+    data.frame(term = cf, mc.se.low = se[1], mc.se.high = se[2],
+               relative = if (width > 0) max(se) / width else NA_real_)
   })
   out <- do.call(rbind, rows)
   rownames(out) <- NULL
@@ -421,7 +530,19 @@ print.lmmr_boot <- function(x, digits = 3, ...) {
   )
   cat(100 * x$level, "% ", ci_label(x$ci), " intervals\n", sep = "")
   print(tab, row.names = FALSE, right = FALSE)
-  cat("\nReplicates: ", x$B_used, " of ", x$B, " used\n", sep = "")
+  B_run <- if (is.null(x$B_run)) x$B else x$B_run
+  cat("\nReplicates: ", x$B_used, " of ", B_run, " used", sep = "")
+  if (B_run < x$B) {
+    cat(" (stopped at Monte Carlo error <= ", 100 * x$mc_tol,
+        "% of the interval width; maximum ", x$B, ")", sep = "")
+  }
+  cat("\n")
+  rel <- if (is.null(x$mc_error)) NA_real_ else
+    suppressWarnings(max(x$mc_error$relative, na.rm = TRUE))
+  if (is.finite(rel)) {
+    cat("Monte Carlo error of the limits: up to ", formatC(100 * rel,
+        digits = 1, format = "f"), "% of the interval width\n", sep = "")
+  }
   if (x$B < 1000) {
     cat("Note: fewer than 1000 replicates; treat these intervals as",
         "exploratory.\n")

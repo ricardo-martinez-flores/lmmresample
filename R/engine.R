@@ -13,48 +13,111 @@
 #   for interactions and terms with several coefficients.
 
 # Choose the method, resolve the coefficients and the type of statistic.
-resolve_test <- function(model, data, term, coef, method,
+# For relabelling, `variable` is the data column whose values are permuted
+# among units: the term itself for a main effect, or the variable of an
+# interaction that is constant within units (e.g. a participant-level
+# biomarker in `condition:biomarker`).
+resolve_test <- function(model, data, term, coef, method, variable = NULL,
+                         unit = NULL, covariates = NULL,
                          call = rlang::caller_env()) {
   info <- term_info(model, term, call = call)
   if (method == "auto") {
     simple <- info$is_column && !info$in_interaction && is.null(coef) &&
       length(info$coefs) == 1
-    method <- if (simple || (info$is_column && !info$in_interaction &&
-                             !is.null(coef))) {
+    method <- if (!is.null(variable) || !is.null(covariates)) {
+      "relabel"
+    } else if (simple || (info$is_column && !info$in_interaction &&
+                          !is.null(coef))) {
       "relabel"
     } else {
       "freedman-lane"
     }
   }
-  if (method == "relabel") {
-    coefs <- resolve_coef(model, term, coef, call = call)
-  } else {
-    if (info$in_interaction && !centred_vars(model, info$others)) {
+  if (!is.null(covariates) && method != "relabel") {
+    cli::cli_abort(c(
+      "{.arg covariates} is used with {.code method = \"relabel\"}.",
+      "i" = "Freedman-Lane already adjusts for every other term of the
+             model."
+    ), call = call)
+  }
+  if (method == "relabel" && is.null(variable) && is.null(covariates) &&
+      info$is_column && !info$in_interaction) {
+    # Main effect of a column of the data (behaviour of version 0.1.0)
+    return(list(method = "relabel", variable = term,
+                coefs = resolve_coef(model, term, coef, call = call),
+                type = "t"))
+  }
+  if (info$in_interaction && !centred_vars(model, info$others)) {
+    cli::cli_abort(c(
+      "{.val {term}} is contained in a higher-order term
+       ({.val {info$higher}}).",
+      "i" = "Test the highest-order interaction first; the meaning of a
+             lower-order term depends on how the variables are coded when
+             the interaction is in the model.",
+      "i" = "A lower-order term can be tested when every variable it
+             interacts with is numeric and centred (mean zero), e.g.
+             orthogonal polynomials from {.fn poly} in growth curve
+             analysis, a centred spline basis from {.fn centred_ns}, or a
+             two-level condition coded -0.5/0.5; it is then the effect at
+             the mean of those variables.",
+      if (any(grepl("^(splines::)?(ns|bs)\\(", info$others))) {
+        c("i" = "For a spline of time, replace {.code ns(time, df)} by
+                 {.code centred_ns(time, df)}.")
+      }
+    ), call = call)
+  }
+  coefs <- if (is.null(coef)) info$coefs else {
+    if (!all(coef %in% info$coefs)) {
       cli::cli_abort(c(
-        "{.val {term}} is contained in a higher-order term
-         ({.val {info$higher}}).",
-        "i" = "Test the highest-order interaction first; the meaning of a
-               lower-order term depends on how the variables are coded when
-               the interaction is in the model.",
-        "i" = "A lower-order term can be tested when every variable it
-               interacts with is numeric and centred (mean zero), e.g.
-               orthogonal polynomials from {.fn poly} in growth curve
-               analysis; it is then the effect at the mean of those
-               variables."
+        "{.val {coef}} is not a coefficient of {.val {term}}.",
+        "i" = "Available: {.val {info$coefs}}."
       ), call = call)
     }
-    coefs <- if (is.null(coef)) info$coefs else {
-      if (!all(coef %in% info$coefs)) {
-        cli::cli_abort(c(
-          "{.val {coef}} is not a coefficient of {.val {term}}.",
-          "i" = "Available: {.val {info$coefs}}."
-        ), call = call)
-      }
-      coef
-    }
+    coef
   }
-  list(method = method, coefs = coefs,
+  if (method == "relabel") {
+    variable <- relabel_variable(model, data, term, variable, unit,
+                                 call = call)
+  }
+  list(method = method, variable = variable, coefs = coefs,
        type = if (length(coefs) > 1) "chi2" else "t")
+}
+
+# The variable relabelled to test `term`: `variable` if given (it must be a
+# variable of the term), the term itself if it is a column of the data, or
+# else the only variable of the term that is constant within units.
+relabel_variable <- function(model, data, term, variable, unit,
+                             call = rlang::caller_env()) {
+  term_vars <- all.vars(stats::as.formula(paste("~", term)))
+  if (!is.null(variable)) {
+    check_column_name(variable, "variable", call = call)
+    if (!variable %in% term_vars) {
+      cli::cli_abort(c(
+        "{.field {variable}} is not a variable of {.val {term}}.",
+        "i" = "Variables of the term: {.field {term_vars}}."
+      ), call = call)
+    }
+    return(variable)
+  }
+  if (term %in% names(data)) return(term)
+  cand <- intersect(term_vars, names(data))
+  if (!is.null(unit) && unit %in% names(data)) {
+    g <- as.character(data[[unit]])
+    cand <- Filter(function(v) {
+      if (!is.null(dim(data[[v]]))) return(FALSE)  # e.g. a basis matrix
+      all(tapply(as.character(data[[v]]), g,
+                 function(z) length(unique(z)) == 1))
+    }, cand)
+  }
+  if (length(cand) != 1) {
+    cli::cli_abort(c(
+      "Cannot tell which variable of {.val {term}} to relabel.",
+      "i" = "Name it with {.arg variable}: the variable that is constant
+             within each {.field {unit}} (e.g. a participant-level
+             biomarker)."
+    ), call = call)
+  }
+  cand
 }
 
 # TRUE if all variables are numeric and centred (mean zero) in the model
@@ -201,7 +264,8 @@ build_engine <- function(model, data, term, test, unit, exchange,
                          time = NULL, reduced = NULL,
                          call = rlang::caller_env()) {
   if (test$method == "relabel") {
-    relabel_engine(data, term, unit, exchange, call = call)
+    relabel_engine(data, if (is.null(test$variable)) term else test$variable,
+                   unit, exchange, call = call)
   } else {
     fl_engine(model, data, term, unit, exchange, time = time,
               reduced = reduced, call = call)
@@ -215,6 +279,9 @@ relabel_engine <- function(data, term, unit, exchange,
   enc <- encode_values(values, exchange, call = call)
   space <- count_permutations(values, ub$units$block, exchange$type)
   unit_ids <- ub$units$unit
+  # `call` (the caller's environment, for error messages) would carry the
+  # caller's fitted model to the parallel workers with the functions below
+  rm(call)
   list(
     space = space,
     n_units = nrow(ub$units),
@@ -242,6 +309,7 @@ relabel_engine <- function(data, term, unit, exchange,
 
 fl_engine <- function(model, data, term, unit, exchange, time = NULL,
                       reduced = NULL, call = rlang::caller_env()) {
+  force(term)
   response <- response_name(model, call = call)
   ub <- build_units(data, NULL, unit, exchange, call = call)
   units <- ub$units
@@ -327,6 +395,11 @@ fl_engine <- function(model, data, term, unit, exchange, time = NULL,
   if (exchange$type == "signflip") space$uninformative <- 0L
   unit_ids <- units$unit
   block_ids <- unique(units$block)
+  # The functions returned below are sent to parallel workers with this
+  # environment: drop the fitted models, which are no longer needed.
+  rm(model, fit_r, reduced, ub, tvals, call, block_of_unit_row)
+  if (exists("re_form", inherits = FALSE)) rm(re_form)
+  if (exists("grid", inherits = FALSE)) rm(grid)
 
   list(
     space = space,

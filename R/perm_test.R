@@ -11,7 +11,8 @@
 #'
 #' * `"relabel"`: the values of `term` are reassigned among units, as
 #'   declared by `exchange`. It requires `term` to be a variable constant
-#'   within units and is used for main effects.
+#'   within units and is used for main effects, and for interactions of a
+#'   unit-level variable (see the section on relabelling).
 #' * `"freedman-lane"`: the reduced model without `term` is fitted, and its
 #'   residuals are permuted between whole units (or sign-flipped by block with
 #'   [exch_signflip()]) and added back to its fitted values (Freedman & Lane,
@@ -57,6 +58,45 @@
 #' [future::plan()], e.g. `future::plan("multisession", workers = 4)`.
 #' Progress can be reported with [progressr::with_progress()].
 #'
+#' @section Relabelling a variable that appears in interactions:
+#' A variable that is constant within units, such as a participant-level
+#' biomarker, can be relabelled to test its interactions with variables that
+#' change within units, e.g. `"condition:biomarker"` or
+#' `"time_basis:biomarker"`, with `method = "relabel"` and
+#' `unit = "participant"`. The relabelled variable is found automatically
+#' (the only variable of the term that is constant within units) or named
+#' with `variable`. Relabelling removes every effect of the variable at once,
+#' so the test is exact for the null hypothesis that the variable has no
+#' effect in any term of the model. For one interaction when the variable
+#' has a main effect, the test is approximate; check it in your design with
+#' [perm_calibrate()].
+#'
+#' @section Covariates (Smith procedure):
+#' When the relabelled variable is correlated with covariates in the model
+#' (e.g. a biomarker with age and sex), relabelling it alone also breaks
+#' that correlation and the test is not valid. With
+#' `covariates = ~ age + sex`, the variable is first orthogonalised with
+#' respect to the covariates at the level of the units, and its residual is
+#' used in the model and permuted, while the covariates keep their values
+#' (Smith procedure; Winkler et al., 2014). The covariates must be in the
+#' model; the statistic is that of the model refitted with the residual,
+#' which is identical to the original one when the covariates enter every
+#' term in which the variable appears. Without `covariates`, a message is
+#' given when the relabelled variable is correlated (|r| >= 0.2) with
+#' another unit-level variable of the model.
+#'
+#' @section Sequential stopping:
+#' With `sequential = h`, permutations are run in batches and the test stops
+#' as soon as `h` permuted statistics are at least as extreme as the
+#' observed one, with p-value \eqn{h / l}, where \eqn{l} is the number of
+#' permutations run (Besag & Clifford, 1991). If fewer than `h` exceedances
+#' occur in `B` permutations, the usual p-value is returned. The test remains
+#' valid and the p-value is exact whenever it is small, which is when
+#' precision matters; large p-values are estimated with less precision, but
+#' are reached after far fewer refits (with `h = 10`, a test with p around
+#' 0.5 stops after about 20 permutations instead of 4999). Values of `h`
+#' between 10 and 20 are usual.
+#'
 #' Terms contained in a higher-order interaction are refused (test the
 #' interaction first), unless every variable they interact with is numeric
 #' and centred. This is the case in growth curve analysis with orthogonal
@@ -88,6 +128,16 @@
 #'   random number generator state is left unchanged.
 #' @param data The data used to fit `model`. Needed only if it cannot be
 #'   recovered from the model call.
+#' @param variable For `method = "relabel"`, the column whose values are
+#'   permuted among units, when `term` is an interaction (e.g. `"biomarker"`
+#'   for `"condition:biomarker"`). By default the only variable of `term`
+#'   that is constant within units. See the section on relabelling.
+#' @param covariates For `method = "relabel"`, an optional one-sided formula
+#'   of unit-level covariates in the model (e.g. `~ age + sex`) with respect
+#'   to which the relabelled variable is orthogonalised (Smith procedure).
+#' @param sequential Optional number of exceedances `h` for sequential
+#'   stopping (Besag & Clifford, 1991), e.g. `10`. See the section on
+#'   sequential stopping.
 #'
 #' @return An object of class `lmmr_perm` with methods for [print()],
 #'   [summary()], [tidy()][generics::tidy] and [plot()]. Its elements include:
@@ -107,6 +157,9 @@
 #' Winkler, A. M., Ridgway, G. R., Webster, M. A., Smith, S. M., & Nichols,
 #' T. E. (2014). Permutation inference for the general linear model.
 #' *NeuroImage, 92*, 381-397. \doi{10.1016/j.neuroimage.2014.01.060}
+#'
+#' Besag, J., & Clifford, P. (1991). Sequential Monte Carlo p-values.
+#' *Biometrika, 78*(2), 301-304. \doi{10.1093/biomet/78.2.301}
 #'
 #' Phipson, B., & Smyth, G. K. (2010). Permutation p-values should never be
 #' zero: Calculating exact p-values when permutations are randomly drawn.
@@ -155,7 +208,10 @@ perm_test <- function(model,
                       alternative = c("two.sided", "greater", "less"),
                       B = 4999,
                       seed = NULL,
-                      data = NULL) {
+                      data = NULL,
+                      variable = NULL,
+                      covariates = NULL,
+                      sequential = NULL) {
   call <- match.call()
   check_model(model)
   check_column_name(term, "term")
@@ -166,12 +222,22 @@ perm_test <- function(model,
     cli::cli_abort("{.arg coef} must be a character vector of coefficient
                     names.")
   }
+  if (!is.null(sequential)) check_count(sequential, "sequential", min = 1)
 
   data <- model_data(model, data)
-  test <- resolve_test(model, data, term, coef, method)
+  test <- resolve_test(model, data, term, coef, method, variable = variable,
+                       unit = unit, covariates = covariates)
   if (test$type == "chi2" && alternative != "two.sided") {
     cli::cli_abort("One-sided alternatives are only available for terms with
                     a single coefficient.")
+  }
+  smith <- NULL
+  if (!is.null(covariates)) {
+    smith <- smith_adjust(model, data, test$variable, covariates, unit)
+    model <- smith$model
+    data <- smith$data
+  } else if (test$method == "relabel") {
+    check_unit_confounds(model, data, test$variable, unit)
   }
   engine <- build_engine(model, data, term, test, unit, exchange, time)
   check_permutation_space(engine$space, B, exchange, unit)
@@ -188,29 +254,39 @@ perm_test <- function(model,
 
   draws <- with_seed(seed, engine$draw(B))
   refit <- make_refitter(model)
-  res <- run_refits(refit, function(b) engine$make_data(draws, b), B,
-                    test$coefs, test$type, packages = refit_packages(model))
+  p_alt <- if (test$type == "chi2") "greater" else alternative
+  res <- run_sequential(
+    refit, replicate_data(engine$make_data, draws), B, test$coefs, test$type,
+    packages = refit_packages(model), observed = observed,
+    alternative = p_alt, h = sequential
+  )
 
   null <- res$stats[, 1]
   status <- res$status
+  B_run <- length(null)
   null[status %in% c("failed", "nonconverged")] <- NA_real_
   used <- !is.na(null)
-  if (sum(!used) / B > 0.05) {
+  if (sum(!used) / B_run > 0.05) {
     cli::cli_warn(c(
-      "{sum(!used)} of {B} refits ({round(100 * sum(!used) / B)}%) failed or
-       did not converge and were excluded.",
+      "{sum(!used)} of {B_run} refits ({round(100 * sum(!used) / B_run)}%)
+       failed or did not converge and were excluded.",
       "i" = "The permutation distribution may be biased. Consider
              simplifying the random-effects structure."
     ))
   }
-  p_alt <- if (test$type == "chi2") "greater" else alternative
+  p_value <- if (isTRUE(res$stopped)) {
+    # Besag and Clifford (1991): h exceedances after l permutations
+    sequential / sum(used)
+  } else {
+    perm_pvalue(observed, null[used], p_alt)
+  }
 
   structure(
     list(
       statistic = observed,
       null = null,
       status = status,
-      p.value = perm_pvalue(observed, null[used], p_alt),
+      p.value = p_value,
       alternative = alternative,
       term = term,
       coef = test$coefs,
@@ -226,6 +302,11 @@ perm_test <- function(model,
       log_n_permutations = engine$space$log_n,
       B = B,
       B_used = sum(used),
+      B_run = B_run,
+      sequential = sequential,
+      stopped_early = isTRUE(res$stopped),
+      variable = test$variable,
+      covariates = if (is.null(smith)) NULL else smith$covariates,
       seed = seed,
       model_class = class(model)[1],
       call = call
@@ -293,6 +374,14 @@ print.lmmr_perm <- function(x, digits = 3, ...) {
   }
   cat("\n\n")
   cat("Method:    ", method_label(x$method), "\n", sep = "")
+  if (identical(x$method, "relabel") && !is.null(x$variable) &&
+      !identical(x$variable, x$term)) {
+    cat("Relabels:  `", x$variable, "` (null: no effect of `", x$variable,
+        "` in any term)\n", sep = "")
+  }
+  if (!is.null(x$covariates)) {
+    cat("Covariates:", deparse(x$covariates), "(Smith procedure)\n")
+  }
   cat("Exchange:  ", format(x$exchange, unit = x$unit), " (",
       x$n_units, " units", if (!is.null(x$exchange$block)) {
         paste0(" in ", x$n_blocks, " blocks")
@@ -304,8 +393,14 @@ print.lmmr_perm <- function(x, digits = 3, ...) {
   cat("p-value:   ", format_p(x$p.value), " (",
       if (x$stat_type == "chi2") "joint test" else alt_label(x$alternative),
       ")\n", sep = "")
-  cat("Resamples: ", x$B_used, " of ", x$B, " permutations used\n", sep = "")
-  print_refit_notes(x$status, x$B, x$B_used)
+  B_run <- if (is.null(x$B_run)) x$B else x$B_run
+  cat("Resamples: ", x$B_used, " of ", B_run, " permutations used", sep = "")
+  if (isTRUE(x$stopped_early)) {
+    cat(" (stopped early after ", x$sequential, " exceedances; maximum ",
+        x$B, ")", sep = "")
+  }
+  cat("\n")
+  print_refit_notes(x$status, B_run, x$B_used)
   cat("\n")
   invisible(x)
 }

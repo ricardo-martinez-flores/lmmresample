@@ -15,7 +15,10 @@ perm_test(
   alternative = c("two.sided", "greater", "less"),
   B = 4999,
   seed = NULL,
-  data = NULL
+  data = NULL,
+  variable = NULL,
+  covariates = NULL,
+  sequential = NULL
 )
 }
 \arguments{
@@ -52,6 +55,19 @@ random number generator state is left unchanged.}
 
 \item{data}{The data used to fit \code{model}. Needed only if it cannot be
 recovered from the model call.}
+
+\item{variable}{For \code{method = "relabel"}, the column whose values are
+permuted among units, when \code{term} is an interaction (e.g. \code{"biomarker"}
+for \code{"condition:biomarker"}). By default the only variable of \code{term}
+that is constant within units. See the section on relabelling.}
+
+\item{covariates}{For \code{method = "relabel"}, an optional one-sided formula
+of unit-level covariates in the model (e.g. \code{~ age + sex}) with respect
+to which the relabelled variable is orthogonalised (Smith procedure).}
+
+\item{sequential}{Optional number of exceedances \code{h} for sequential
+stopping (Besag & Clifford, 1991), e.g. \code{10}. See the section on
+sequential stopping.}
 }
 \value{
 An object of class \code{lmmr_perm} with methods for \code{\link[=print]{print()}},
@@ -76,7 +92,8 @@ Two resampling methods are available:
 \itemize{
 \item \code{"relabel"}: the values of \code{term} are reassigned among units, as
 declared by \code{exchange}. It requires \code{term} to be a variable constant
-within units and is used for main effects.
+within units and is used for main effects, and for interactions of a
+unit-level variable (see the section on relabelling).
 \item \code{"freedman-lane"}: the reduced model without \code{term} is fitted, and its
 residuals are permuted between whole units (or sign-flipped by block with
 \code{\link[=exch_signflip]{exch_signflip()}}) and added back to its fitted values (Freedman & Lane,
@@ -122,6 +139,50 @@ identical for a given \code{seed} whatever the parallel backend. Refits run in
 parallel through the \pkg{future} framework: choose a backend with
 \code{\link[future:plan]{future::plan()}}, e.g. \code{future::plan("multisession", workers = 4)}.
 Progress can be reported with \code{\link[progressr:with_progress]{progressr::with_progress()}}.
+}
+\section{Relabelling a variable that appears in interactions}{
+
+A variable that is constant within units, such as a participant-level
+biomarker, can be relabelled to test its interactions with variables that
+change within units, e.g. \code{"condition:biomarker"} or
+\code{"time_basis:biomarker"}, with \code{method = "relabel"} and
+\code{unit = "participant"}. The relabelled variable is found automatically
+(the only variable of the term that is constant within units) or named
+with \code{variable}. Relabelling removes every effect of the variable at once,
+so the test is exact for the null hypothesis that the variable has no
+effect in any term of the model. For one interaction when the variable
+has a main effect, the test is approximate; check it in your design with
+\code{\link[=perm_calibrate]{perm_calibrate()}}.
+}
+
+\section{Covariates (Smith procedure)}{
+
+When the relabelled variable is correlated with covariates in the model
+(e.g. a biomarker with age and sex), relabelling it alone also breaks
+that correlation and the test is not valid. With
+\code{covariates = ~ age + sex}, the variable is first orthogonalised with
+respect to the covariates at the level of the units, and its residual is
+used in the model and permuted, while the covariates keep their values
+(Smith procedure; Winkler et al., 2014). The covariates must be in the
+model; the statistic is that of the model refitted with the residual,
+which is identical to the original one when the covariates enter every
+term in which the variable appears. Without \code{covariates}, a message is
+given when the relabelled variable is correlated (|r| >= 0.2) with
+another unit-level variable of the model.
+}
+
+\section{Sequential stopping}{
+
+With \code{sequential = h}, permutations are run in batches and the test stops
+as soon as \code{h} permuted statistics are at least as extreme as the
+observed one, with p-value \eqn{h / l}, where \eqn{l} is the number of
+permutations run (Besag & Clifford, 1991). If fewer than \code{h} exceedances
+occur in \code{B} permutations, the usual p-value is returned. The test remains
+valid and the p-value is exact whenever it is small, which is when
+precision matters; large p-values are estimated with less precision, but
+are reached after far fewer refits (with \code{h = 10}, a test with p around
+0.5 stops after about 20 permutations instead of 4999). Values of \code{h}
+between 10 and 20 are usual.
 
 Terms contained in a higher-order interaction are refused (test the
 interaction first), unless every variable they interact with is numeric
@@ -131,6 +192,7 @@ average difference over the analysed window and is tested with
 Freedman-Lane, while the condition-by-polynomial terms test differences in
 the shape of the curve.
 }
+
 \examples{
 d <- sim_blocks("within", level = "trial", n_participants = 12,
                 n_trials = 10, effect_condition = 0.4, seed = 1)
@@ -168,6 +230,9 @@ reported significance levels. \emph{Journal of Business & Economic Statistics,
 Winkler, A. M., Ridgway, G. R., Webster, M. A., Smith, S. M., & Nichols,
 T. E. (2014). Permutation inference for the general linear model.
 \emph{NeuroImage, 92}, 381-397. \doi{10.1016/j.neuroimage.2014.01.060}
+
+Besag, J., & Clifford, P. (1991). Sequential Monte Carlo p-values.
+\emph{Biometrika, 78}(2), 301-304. \doi{10.1093/biomet/78.2.301}
 
 Phipson, B., & Smyth, G. K. (2010). Permutation p-values should never be
 zero: Calculating exact p-values when permutations are randomly drawn.

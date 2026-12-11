@@ -1,3 +1,58 @@
+# lmmresample 0.2.0
+
+## New features
+
+* A variable that is constant within units, such as a participant-level
+  biomarker, can now be relabelled to test its interactions with variables
+  that change within units (e.g. `"condition:biomarker"` or a
+  spline-of-time by biomarker term), with `method = "relabel"` in
+  `perm_test()` and `perm_maxt()`. The relabelled variable is found
+  automatically or named with the new argument `variable`. Terms with several
+  coefficients give a Wald chi-square. The test is exact for the null
+  hypothesis that the variable has no effect in any term, and approximate for
+  a single interaction when the variable has a main effect (see the new
+  section in `?perm_test`).
+* New argument `covariates` in `perm_test()` and `perm_spec()` (Smith
+  procedure; Winkler et al., 2014): the relabelled variable is orthogonalised
+  with respect to unit-level covariates in the model (e.g. `~ age + sex`) and
+  its residual is permuted. Without it, a message is given when the
+  relabelled variable is correlated with another unit-level variable of the
+  model.
+* `perm_spec()` accepts several terms of the same model (one test each,
+  labelled `name/term`). With relabelling, the model is refitted once per
+  permutation for all its terms.
+* `perm_spec(family = FALSE)` runs a test with the same permutations as the
+  family but leaves it out of the family-wise correction.
+* New `centred_ns()`: a natural spline basis with columns centred to mean
+  zero, so that a condition term can be tested while the condition-by-time
+  interaction is in the model. `predict()` on new data uses the same knots and
+  centring. The error for a lower-order term contained in an interaction with
+  `ns()` now suggests it.
+* New argument `sequential` in `perm_test()`: sequential stopping (Besag &
+  Clifford, 1991). Permutations run in batches and stop once `h` permuted
+  statistics are at least as extreme as the observed one; most refits are
+  saved for tests far from significance, and small p-values keep full
+  precision.
+* `boot_ci()` reports the Monte Carlo error of each interval limit (element
+  `mc_error`, and the last line of the printed output), and the new argument
+  `mc_tol` stops the bootstrap once that error is below a fraction of the
+  interval width.
+
+## Memory and speed
+
+* The functions sent to parallel workers no longer carry the fitted models
+  or the environment in which they were fitted: each worker now receives the
+  data and the model call only. Before, a worker could receive several
+  copies of every model and of the objects in the function that created it,
+  which exhausted memory with large models and many workers. Results are
+  unchanged: for a given seed, every function returns exactly the same values
+  as in version 0.1.0.
+
+## Other changes
+
+* The package description spells out the acronyms EEG and fNIRS.
+* Hans Supèr's email and ORCID were added.
+
 # lmmresample 0.1.0
 
 * First release on CRAN.

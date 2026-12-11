@@ -18,7 +18,8 @@ perm_maxt(
 }
 \arguments{
 \item{...}{Named test specifications created with \code{\link[=perm_spec]{perm_spec()}}. Names are
-used to label the tests.}
+used to label the tests; a specification with several terms gives one
+test per term, labelled \code{name/term}.}
 
 \item{unit, exchange, time, B, seed}{As in \code{\link[=perm_test]{perm_test()}}.}
 
@@ -50,9 +51,16 @@ All models must be fitted to data that share the resampled units (e.g.
 the same trials of the same participants). Two resampling methods are
 available, as in \code{\link[=perm_test]{perm_test()}}:
 \itemize{
-\item \code{"relabel"}: the values of the tested variable are reassigned among
-units. All specifications must then test the same variable, with the
-same values in every data set.
+\item \code{"relabel"}: the values of one variable are reassigned among units,
+with the same permutation in every model. All specifications must
+relabel the same variable, with the same values for the same units (for
+example a participant-level biomarker in models of several outcomes). The
+tested terms may be the variable itself or its interactions with
+variables that change within units (e.g. \code{"condition:biomarker"}), and a
+specification may test several terms of the same model, which is then
+refitted once per permutation. See \code{\link[=perm_test]{perm_test()}} for the hypothesis
+tested when the variable appears in interactions, and for covariates
+(Smith procedure).
 \item \code{"freedman-lane"}: the residuals of each reduced model are permuted or
 sign-flipped with the same draw for every model. Specifications may test
 different terms, including interactions and effects adjusted for
@@ -87,6 +95,10 @@ the single-step procedure and controls the family-wise error rate under
 the same conditions.
 }
 
+Tests created with \code{perm_spec(..., family = FALSE)} are run with the same
+permutations and get unadjusted p-values, but are left out of the family
+(their adjusted p-value is \code{NA}).
+
 Adjusted p-values use the Phipson and Smyth (2010) correction. Permutations
 in which any model failed to fit are excluded and counted. Tests are
 two-sided.
@@ -105,6 +117,24 @@ res <- perm_maxt(
   B = 99, seed = 1
 )
 res
+
+# A participant-level variable and its interaction with condition, in two
+# outcome models, with one permutation of participants for all tests
+dm <- sim_blocks("mixed", level = "trial", n_participants = 16,
+                 n_trials = 6, seed = 2)
+dm$score <- ave(as.numeric(dm$group == "patient"), dm$participant) +
+  rnorm(16)[as.integer(factor(dm$participant))]
+dm$cond <- ifelse(dm$condition == "B", 0.5, -0.5)
+if (requireNamespace("lme4", quietly = TRUE)) {
+  m1 <- lme4::lmer(y ~ cond * score + (1 | participant), data = dm)
+  m2 <- lme4::lmer(peak ~ cond * score + (1 | participant), data = dm)
+  perm_maxt(
+    mean = perm_spec(m1, c("score", "cond:score")),
+    peak = perm_spec(m2, c("score", "cond:score")),
+    unit = "participant", exchange = exch_free(), method = "relabel",
+    B = 99, seed = 1
+  )
+}
 }
 \references{
 Westfall, P. H., & Young, S. S. (1993). \emph{Resampling-based multiple

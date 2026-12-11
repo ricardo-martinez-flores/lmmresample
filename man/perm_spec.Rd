@@ -2,28 +2,48 @@
 % Please edit documentation in R/perm_maxt.R
 \name{perm_spec}
 \alias{perm_spec}
-\title{Specify one test for a family of permutation tests}
+\title{Specify tests for a family of permutation tests}
 \usage{
-perm_spec(model, term, coef = NULL, data = NULL)
+perm_spec(
+  model,
+  term,
+  coef = NULL,
+  data = NULL,
+  variable = NULL,
+  covariates = NULL,
+  family = TRUE
+)
 }
 \arguments{
 \item{model}{A linear model fitted with \code{\link[stats:lm]{stats::lm()}} or \code{\link[lme4:lmer]{lme4::lmer()}}.}
 
-\item{term}{Fixed-effect term to test, as labelled in the model formula
-(e.g. \code{"condition"} or \code{"condition:time"}). For \code{method = "relabel"} it
-must be a column of the data, constant within each \code{unit}.}
+\item{term}{Fixed-effect term(s) to test. Several terms of the same model
+give one test each; with relabelling they share one refit per
+permutation.}
 
-\item{coef}{Optional name of the coefficient(s) of \code{term} to test. By
-default all coefficients of the term are tested jointly.}
+\item{coef}{Optional coefficient(s) of \code{term} (only with a single term).}
 
 \item{data}{The data used to fit \code{model}. Needed only if it cannot be
 recovered from the model call.}
+
+\item{variable}{For \code{method = "relabel"}, the column whose values are
+permuted among units, when \code{term} is an interaction (e.g. \code{"biomarker"}
+for \code{"condition:biomarker"}). By default the only variable of \code{term}
+that is constant within units. See the section on relabelling.}
+
+\item{covariates}{For \code{method = "relabel"}, an optional one-sided formula
+of unit-level covariates in the model (e.g. \code{~ age + sex}) with respect
+to which the relabelled variable is orthogonalised (Smith procedure).}
+
+\item{family}{If \code{FALSE}, the tests are run with the same permutations
+but kept out of the family-wise correction (e.g. secondary outcomes).}
 }
 \value{
 An object of class \code{lmmr_spec}.
 }
 \description{
-Pairs a fitted model with the term tested in it, for use in \code{\link[=perm_maxt]{perm_maxt()}}.
+Pairs a fitted model with the term or terms tested in it, for use in
+\code{\link[=perm_maxt]{perm_maxt()}}.
 }
 \examples{
 d <- sim_blocks("within", level = "trial", n_participants = 6,
