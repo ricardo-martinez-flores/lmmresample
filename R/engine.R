@@ -41,7 +41,8 @@ resolve_test <- function(model, data, term, coef, method, variable = NULL,
     ), call = call)
   }
   if (method == "relabel" && is.null(variable) && is.null(covariates) &&
-      info$is_column && !info$in_interaction) {
+      info$is_column && !info$in_interaction &&
+      (length(info$coefs) == 1 || !is.null(coef))) {
     # Main effect of a column of the data (behaviour of version 0.1.0)
     return(list(method = "relabel", variable = term,
                 coefs = resolve_coef(model, term, coef, call = call),

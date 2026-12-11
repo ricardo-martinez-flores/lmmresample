@@ -18,6 +18,9 @@
   its residual is permuted, keeping its correlation with the covariates.
   Without it, a message is given when the relabelled variable is correlated
   with another unit-level variable of the model.
+* With `method = "relabel"`, a factor with more than two levels can be
+  tested as a whole (Wald chi-square of all its coefficients); before, one
+  coefficient had to be chosen with `coef`.
 * `perm_spec()` accepts several terms of the same model (one test each,
   labelled `name/term`). With relabelling, the model is refitted once per
   permutation for all its terms.

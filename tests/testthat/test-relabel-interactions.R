@@ -294,3 +294,15 @@ test_that("objects sent to parallel workers do not carry the fitted model", {
   expect_lt(size(replicate_data(eng$make_data, matrix(1L, 2, 2))),
             2e6 + 3 * size(d))
 })
+
+test_that("a factor main effect with several levels can be relabelled", {
+  skip_if_not_installed("lme4")
+  d <- make_lcr_data()
+  ids <- sort(unique(as.character(d$participant)))
+  d$grp3 <- c("A", "B", "C")[(match(as.character(d$participant), ids) %% 3) + 1]
+  m <- lme4::lmer(y ~ grp3 + cond + (1 | participant), data = d)
+  res <- perm_test(m, "grp3", unit = "participant", exchange = exch_free(),
+                   method = "relabel", B = 9, seed = 1)
+  expect_equal(res$stat_type, "chi2")
+  expect_equal(res$df, 2)
+})
