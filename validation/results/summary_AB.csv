@@ -1,0 +1,4 @@
+"scenario","method","n_sim","rejection_5pct","mc_95"
+"A: cond:bio, bio main effect present","relabel",400,0.028,"[0.011, 0.044]"
+"B: cond:bio, bio correlated with age","relabel + Smith (~ age)",400,0.06,"[0.037, 0.083]"
+"B: cond:bio, bio correlated with age","relabel, no covariates",400,0.062,"[0.039, 0.086]"
