@@ -228,3 +228,62 @@ test_that("trial intercepts can be correlated across consecutive trials", {
   expect_equal(stats::sd(d$y), 1, tolerance = 0.1)
   expect_error(sim_blocks(ar1_trials = 1), "smaller than 1")
 })
+
+test_that("sessions add a session column and nest trials within sessions", {
+  d <- sim_blocks("mixed", level = "trial", n_participants = 6,
+                  n_sessions = 3, n_trials = 4, n_time = 5, seed = 1)
+  expect_identical(levels(d$session), c("s1", "s2", "s3"))
+  expect_equal(nrow(d), 6 * 3 * 4)
+  expect_true(all(table(d$participant, d$session) == 4))
+  expect_true(all(table(d$participant, d$session, d$condition) == 2))
+  expect_equal(anyDuplicated(d$trial), 0L)
+  expect_equal(max(d$trial_index), 4)
+  p <- sim_blocks("mixed", level = "participant", n_participants = 6,
+                  n_sessions = 3, n_trials = 4, n_time = 5, seed = 1)
+  expect_equal(nrow(p), 6 * 3 * 2)
+  expect_false("session" %in% names(sim_blocks(n_participants = 4,
+                                                 n_trials = 2, n_time = 2,
+                                                 seed = 1)))
+})
+
+test_that("session intercepts have the requested standard deviation", {
+  d <- sim_blocks("within", level = "trial", n_participants = 200,
+                  n_sessions = 4, n_trials = 20, n_time = 5,
+                  sd_participant = 0, sd_trial = 0, sd_residual = 0.1,
+                  ar1 = 0, sd_session = 0.7, seed = 2)
+  means <- tapply(d$y, interaction(d$participant, d$session), mean)
+  expect_equal(sd(means), 0.7, tolerance = 0.1)
+})
+
+test_that("sd_group gives heterogeneous group effects with the given mean", {
+  d <- sim_blocks("between", level = "participant", n_participants = 2000,
+                  n_trials = 2, n_time = 2, sd_participant = 0.5,
+                  sd_trial = 0, sd_residual = 0.01, ar1 = 0,
+                  effect_group = 1, sd_group = 1.2, seed = 3)
+  m <- tapply(d$y, d$group, mean)
+  s <- tapply(d$y, d$group, sd)
+  expect_equal(unname(m[2] - m[1]), 1, tolerance = 0.1)
+  expect_equal(unname(s["treatment"]), sqrt(0.5^2 + 1.2^2), tolerance = 0.06)
+  expect_equal(unname(s["control"]), 0.5, tolerance = 0.06)
+})
+
+test_that("new arguments leave the default simulation unchanged", {
+  a <- sim_blocks("mixed", level = "trial", seed = 5, n_participants = 6,
+                  n_trials = 4, n_time = 5)
+  b <- sim_blocks("mixed", level = "trial", seed = 5, n_participants = 6,
+                  n_trials = 4, n_time = 5, n_sessions = 1, sd_group = 0)
+  expect_identical(a$y, b$y)
+  # Turning heterogeneity on keeps the other components of the data
+  c <- sim_blocks("mixed", level = "trial", seed = 5, n_participants = 6,
+                  n_trials = 4, n_time = 5, sd_group = 1)
+  dif <- tapply(c$y - a$y, c$participant, function(x) diff(range(x)))
+  expect_true(all(dif < 1e-12))
+  expect_true(all(c$y[c$group == "control"] == a$y[a$group == "control"]))
+})
+
+test_that("ignored session and group arguments trigger warnings", {
+  expect_warning(sim_blocks("within", sd_group = 1, n_participants = 4,
+                            n_trials = 2, n_time = 2, seed = 1), "sd_group")
+  expect_warning(sim_blocks("within", sd_session = 1, n_participants = 4,
+                            n_trials = 2, n_time = 2, seed = 1), "sd_session")
+})

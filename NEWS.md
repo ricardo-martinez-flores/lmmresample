@@ -36,6 +36,15 @@
   statistics are at least as extreme as the observed one; most refits are
   saved for tests far from significance, and small p-values keep full
   precision.
+* `sim_blocks()` gains a session level and heterogeneous group effects, for
+  power analysis of longitudinal and between-group designs. `n_sessions`
+  simulates several sessions per participant (participant, session, trial),
+  with session random intercepts of standard deviation `sd_session`; the
+  data gain a `session` column and `n_trials` counts trials per session.
+  `sd_group` makes the group effect vary between participants of the second
+  group (mean `effect_group`). With the default values the simulated data
+  are the same as before for a given seed, and turning either option on
+  leaves the other components of the data unchanged.
 * `boot_ci()` reports the Monte Carlo error of each interval limit (element
   `mc_error`, and the last line of the printed output), and the new argument
   `mc_tol` stops the bootstrap once that error is below a fraction of the

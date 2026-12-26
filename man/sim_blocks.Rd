@@ -9,6 +9,7 @@ sim_blocks(
   level = c("timeseries", "trial", "participant"),
   n_participants = 30,
   n_trials = 40,
+  n_sessions = 1,
   n_time = 100,
   sampling_rate = 50,
   effect_condition = 0,
@@ -16,6 +17,8 @@ sim_blocks(
   effect_interaction = 0,
   sd_participant = 1,
   sd_slope = 0,
+  sd_group = 0,
+  sd_session = 0,
   sd_trial = 0.5,
   sd_residual = 1,
   ar1 = 0.9,
@@ -34,17 +37,23 @@ groups and there is no condition factor. \code{"mixed"}: both.}
 \item{level}{Level of aggregation of the returned data. \code{"timeseries"}: one
 row per sample. \code{"trial"}: one row per trial, with the mean (\code{y}) and the
 maximum (\code{peak}) of each series. \code{"participant"}: trial-level values
-averaged within each participant (and condition, if present).}
+averaged within each participant (and session and condition, if
+present).}
 
 \item{n_participants}{Number of participants. In \code{"between"} and \code{"mixed"}
 designs they are split as evenly as possible between the two groups.}
 
-\item{n_trials}{Number of trials per participant: a single number, or a
+\item{n_trials}{Number of trials per participant (per session, with
+\code{n_sessions > 1}): a single number, or a
 vector with one value per participant to simulate participants with
 different numbers of trials (e.g. after trial rejection). In \code{"within"} and
 \code{"mixed"} designs, a proportion \code{prop_condition} of them is assigned to
 condition \code{"B"} in random order; with balanced conditions (the default)
 \code{n_trials} must be even.}
+
+\item{n_sessions}{Number of sessions per participant. With more than one,
+the data gain a \code{session} column and \code{n_trials} is the number of trials
+per session.}
 
 \item{n_time}{Number of samples per trial.}
 
@@ -65,6 +74,15 @@ seconds.}
 \item{sd_slope}{Standard deviation of participant random slopes for
 \code{condition}. Values greater than zero mean that participants differ in
 their condition effect.}
+
+\item{sd_group}{Standard deviation, across participants of the second
+group, of their individual group effect (\code{"between"} and \code{"mixed"}
+designs). Values greater than zero give heterogeneous treatment effects
+with mean \code{effect_group}; e.g. a coefficient of variation of 1.2 is
+\code{sd_group = 1.2 * effect_group}.}
+
+\item{sd_session}{Standard deviation of session random intercepts within
+participants (used when \code{n_sessions > 1}).}
 
 \item{sd_trial}{Standard deviation of trial random intercepts.}
 
@@ -87,7 +105,7 @@ positive values give a time-varying effect, as in pupil responses that
 diverge only some hundreds of milliseconds after the stimulus.}
 
 \item{ar1_trials}{Correlation between the random intercepts of consecutive
-trials of the same participant, in \eqn{[0, 1)}, to simulate dependence
+trials of the same participant (and session), in \eqn{[0, 1)}, to simulate dependence
 between trials (e.g. slow drifts or carry-over).}
 
 \item{residual_df}{Degrees of freedom of a Student t distribution for the
@@ -105,6 +123,7 @@ A data frame. Columns depend on \code{design} and \code{level}:
 \itemize{
 \item \code{participant}: participant identifier (factor).
 \item \code{group}: \code{"control"} or \code{"treatment"} (\code{"between"} and \code{"mixed"}).
+\item \code{session}: \code{"s1"}, \code{"s2"}, ... (only with \code{n_sessions > 1}).
 \item \code{trial}: unique trial identifier (factor; \code{"timeseries"} and
 \code{"trial"} levels).
 \item \code{trial_index}: position of the trial within the participant's session.
@@ -120,7 +139,7 @@ The simulation parameters are stored in the attribute \code{"params"}.
 \description{
 Generates data with a known effect structure in which densely sampled
 series (e.g. pupil size over time) are recorded in trials nested within
-participants. The data can be returned at three levels of aggregation: the
+participants, optionally in several sessions per participant. The data can be returned at three levels of aggregation: the
 full time series, one row per trial, or one row per participant (and
 condition). Used in examples, tests and vignettes, and useful for power
 analysis and for checking an analysis pipeline before applying it to real
@@ -143,6 +162,15 @@ standard deviation \code{sd_residual}. The weight \eqn{w(t)} is 1 at all times
 by default; with \code{effect_onset > 0} it rises smoothly from 0 to 1 around
 the onset, so condition effects appear only later in the trial.
 
+With \code{n_sessions > 1}, each participant completes \code{n_trials} trials in
+each of \code{n_sessions} sessions, and a session random intercept
+\eqn{v_{ik} \sim N(0, \sigma_v^2)} (\code{sd_session}) is added to every
+trial of session \eqn{k}; trial intercepts with \code{ar1_trials} restart at
+the beginning of each session. With \code{sd_group > 0}, the group effect
+varies between participants of the second group: \eqn{\beta_g} is
+replaced by \eqn{\beta_g + d_i}, with \eqn{d_i \sim N(0, \sigma_g^2)},
+to simulate heterogeneous treatment effects in between-group designs.
+
 With the default constant weight, in a model containing \code{condition}
 (and/or \code{group}) the corresponding fixed-effect coefficient estimates
 \code{effect_condition} (and/or \code{effect_group}) directly.
@@ -161,4 +189,10 @@ d_trial <- sim_blocks("within", level = "trial", seed = 1)
 d_part <- sim_blocks("between", level = "participant",
                      effect_group = 0.5, seed = 1)
 aggregate(y ~ group, data = d_part, FUN = mean)
+
+# Three sessions per participant and heterogeneous group effects
+d_sess <- sim_blocks("between", level = "trial", n_participants = 20,
+                     n_sessions = 3, n_trials = 10, sd_session = 0.5,
+                     effect_group = 0.4, sd_group = 0.5, seed = 1)
+head(d_sess)
 }

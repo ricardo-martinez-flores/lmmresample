@@ -2,7 +2,7 @@
 #'
 #' Generates data with a known effect structure in which densely sampled
 #' series (e.g. pupil size over time) are recorded in trials nested within
-#' participants. The data can be returned at three levels of aggregation: the
+#' participants, optionally in several sessions per participant. The data can be returned at three levels of aggregation: the
 #' full time series, one row per trial, or one row per participant (and
 #' condition). Used in examples, tests and vignettes, and useful for power
 #' analysis and for checking an analysis pipeline before applying it to real
@@ -24,6 +24,15 @@
 #' by default; with `effect_onset > 0` it rises smoothly from 0 to 1 around
 #' the onset, so condition effects appear only later in the trial.
 #'
+#' With `n_sessions > 1`, each participant completes `n_trials` trials in
+#' each of `n_sessions` sessions, and a session random intercept
+#' \eqn{v_{ik} \sim N(0, \sigma_v^2)} (`sd_session`) is added to every
+#' trial of session \eqn{k}; trial intercepts with `ar1_trials` restart at
+#' the beginning of each session. With `sd_group > 0`, the group effect
+#' varies between participants of the second group: \eqn{\beta_g} is
+#' replaced by \eqn{\beta_g + d_i}, with \eqn{d_i \sim N(0, \sigma_g^2)},
+#' to simulate heterogeneous treatment effects in between-group designs.
+#'
 #' With the default constant weight, in a model containing `condition`
 #' (and/or `group`) the corresponding fixed-effect coefficient estimates
 #' `effect_condition` (and/or `effect_group`) directly.
@@ -34,10 +43,15 @@
 #' @param level Level of aggregation of the returned data. `"timeseries"`: one
 #'   row per sample. `"trial"`: one row per trial, with the mean (`y`) and the
 #'   maximum (`peak`) of each series. `"participant"`: trial-level values
-#'   averaged within each participant (and condition, if present).
+#'   averaged within each participant (and session and condition, if
+#'   present).
 #' @param n_participants Number of participants. In `"between"` and `"mixed"`
 #'   designs they are split as evenly as possible between the two groups.
-#' @param n_trials Number of trials per participant: a single number, or a
+#' @param n_sessions Number of sessions per participant. With more than one,
+#'   the data gain a `session` column and `n_trials` is the number of trials
+#'   per session.
+#' @param n_trials Number of trials per participant (per session, with
+#'   `n_sessions > 1`): a single number, or a
 #'   vector with one value per participant to simulate participants with
 #'   different numbers of trials (e.g. after trial rejection). In `"within"` and
 #'   `"mixed"` designs, a proportion `prop_condition` of them is assigned to
@@ -56,6 +70,13 @@
 #' @param sd_slope Standard deviation of participant random slopes for
 #'   `condition`. Values greater than zero mean that participants differ in
 #'   their condition effect.
+#' @param sd_group Standard deviation, across participants of the second
+#'   group, of their individual group effect (`"between"` and `"mixed"`
+#'   designs). Values greater than zero give heterogeneous treatment effects
+#'   with mean `effect_group`; e.g. a coefficient of variation of 1.2 is
+#'   `sd_group = 1.2 * effect_group`.
+#' @param sd_session Standard deviation of session random intercepts within
+#'   participants (used when `n_sessions > 1`).
 #' @param sd_trial Standard deviation of trial random intercepts.
 #' @param sd_residual Marginal standard deviation of the within-trial
 #'   residuals.
@@ -72,7 +93,7 @@
 #'   positive values give a time-varying effect, as in pupil responses that
 #'   diverge only some hundreds of milliseconds after the stimulus.
 #' @param ar1_trials Correlation between the random intercepts of consecutive
-#'   trials of the same participant, in \eqn{[0, 1)}, to simulate dependence
+#'   trials of the same participant (and session), in \eqn{[0, 1)}, to simulate dependence
 #'   between trials (e.g. slow drifts or carry-over).
 #' @param residual_df Degrees of freedom of a Student t distribution for the
 #'   innovations of the within-trial residuals. `Inf` (the default) gives
@@ -86,6 +107,7 @@
 #' @return A data frame. Columns depend on `design` and `level`:
 #'   * `participant`: participant identifier (factor).
 #'   * `group`: `"control"` or `"treatment"` (`"between"` and `"mixed"`).
+#'   * `session`: `"s1"`, `"s2"`, ... (only with `n_sessions > 1`).
 #'   * `trial`: unique trial identifier (factor; `"timeseries"` and
 #'     `"trial"` levels).
 #'   * `trial_index`: position of the trial within the participant's session.
@@ -110,11 +132,18 @@
 #' d_part <- sim_blocks("between", level = "participant",
 #'                      effect_group = 0.5, seed = 1)
 #' aggregate(y ~ group, data = d_part, FUN = mean)
+#'
+#' # Three sessions per participant and heterogeneous group effects
+#' d_sess <- sim_blocks("between", level = "trial", n_participants = 20,
+#'                      n_sessions = 3, n_trials = 10, sd_session = 0.5,
+#'                      effect_group = 0.4, sd_group = 0.5, seed = 1)
+#' head(d_sess)
 #' @export
 sim_blocks <- function(design = c("within", "between", "mixed"),
                        level = c("timeseries", "trial", "participant"),
                        n_participants = 30,
                        n_trials = 40,
+                       n_sessions = 1,
                        n_time = 100,
                        sampling_rate = 50,
                        effect_condition = 0,
@@ -122,6 +151,8 @@ sim_blocks <- function(design = c("within", "between", "mixed"),
                        effect_interaction = 0,
                        sd_participant = 1,
                        sd_slope = 0,
+                       sd_group = 0,
+                       sd_session = 0,
                        sd_trial = 0.5,
                        sd_residual = 1,
                        ar1 = 0.9,
@@ -145,6 +176,7 @@ sim_blocks <- function(design = c("within", "between", "mixed"),
       "x" = "It has length {length(n_trials)}."
     ))
   }
+  check_count(n_sessions, "n_sessions", min = 1)
   check_count(n_time, "n_time", min = 1)
   check_number(sampling_rate, "sampling_rate", min = 0, min_inclusive = FALSE)
   check_number(effect_condition, "effect_condition")
@@ -152,6 +184,8 @@ sim_blocks <- function(design = c("within", "between", "mixed"),
   check_number(effect_interaction, "effect_interaction")
   check_number(sd_participant, "sd_participant", min = 0)
   check_number(sd_slope, "sd_slope", min = 0)
+  check_number(sd_group, "sd_group", min = 0)
+  check_number(sd_session, "sd_session", min = 0)
   check_number(sd_trial, "sd_trial", min = 0)
   check_number(sd_residual, "sd_residual", min = 0)
   check_number(ar1, "ar1", min = 0)
@@ -195,10 +229,16 @@ sim_blocks <- function(design = c("within", "between", "mixed"),
        {.val between} design, which has no condition factor."
     )
   }
-  if (!has_group && effect_group != 0) {
+  if (!has_group && (effect_group != 0 || sd_group != 0)) {
     cli::cli_warn(
-      "{.arg effect_group} is ignored in a {.val within} design, which has no
-       group factor."
+      "{.arg effect_group} and {.arg sd_group} are ignored in a {.val within}
+       design, which has no group factor."
+    )
+  }
+  if (n_sessions == 1 && sd_session != 0) {
+    cli::cli_warn(
+      "{.arg sd_session} is ignored with a single session
+       ({.code n_sessions = 1})."
     )
   }
   if (design != "mixed" && effect_interaction != 0) {
@@ -209,10 +249,11 @@ sim_blocks <- function(design = c("within", "between", "mixed"),
 
   params <- list(
     design = design, level = level, n_participants = n_participants,
-    n_trials = n_trials, n_time = n_time, sampling_rate = sampling_rate,
+    n_trials = n_trials, n_sessions = n_sessions, n_time = n_time, sampling_rate = sampling_rate,
     effect_condition = effect_condition, effect_group = effect_group,
     effect_interaction = effect_interaction, sd_participant = sd_participant,
-    sd_slope = sd_slope, sd_trial = sd_trial, sd_residual = sd_residual,
+    sd_slope = sd_slope, sd_group = sd_group, sd_session = sd_session,
+    sd_trial = sd_trial, sd_residual = sd_residual,
     ar1 = ar1, prop_condition = prop_condition, effect_onset = effect_onset,
     ar1_trials = ar1_trials, residual_df = residual_df,
     seed = seed
@@ -229,13 +270,17 @@ sim_blocks <- function(design = c("within", "between", "mixed"),
 
 simulate_series <- function(p, has_condition, has_group) {
   n_p <- p$n_participants
+  n_s <- p$n_sessions
   k <- rep_len(p$n_trials, n_p)
-  n_tr <- sum(k)
+  # Blocks of consecutive trials: one per participant and session
+  kb <- rep(k, each = n_s)
+  n_tr <- sum(kb)
   n_t <- p$n_time
 
   pid_width <- nchar(n_p)
   tid_width <- nchar(max(k))
   participant <- sprintf(paste0("p%0", pid_width, "d"), seq_len(n_p))
+  session_labels <- sprintf(paste0("s%0", nchar(n_s), "d"), seq_len(n_s))
 
   # Participant-level quantities
   group01 <- if (has_group) sample(rep_len(0:1, n_p)) else rep(0L, n_p)
@@ -243,17 +288,18 @@ simulate_series <- function(p, has_condition, has_group) {
   b1 <- if (has_condition) stats::rnorm(n_p, 0, p$sd_slope) else rep(0, n_p)
 
   # Trial-level quantities
-  trial_p <- rep(seq_len(n_p), times = k)
-  trial_index <- sequence(k)
+  trial_p <- rep(seq_len(n_p), times = k * n_s)
+  trial_s <- rep(rep(seq_len(n_s), times = n_p), times = kb)
+  trial_index <- sequence(kb)
   cond01 <- if (has_condition) {
-    unlist(lapply(k, function(n_k) {
+    unlist(lapply(kb, function(n_k) {
       n_b <- min(max(round(n_k * p$prop_condition), 1), n_k - 1)
       sample(rep(0:1, c(n_k - n_b, n_b)))
     }))
   } else {
     rep(0L, n_tr)
   }
-  u <- trial_intercepts(k, p$sd_trial, p$ar1_trials)
+  u <- trial_intercepts(kb, p$sd_trial, p$ar1_trials)
 
   trial_mean <- p$effect_group * group01[trial_p] + b0[trial_p] + u
   trial_effect <- p$effect_condition * cond01 +
@@ -265,6 +311,18 @@ simulate_series <- function(p, has_condition, has_group) {
   curve <- response_curve(n_t)
   weight <- effect_weight(time, p$effect_onset)
   resid <- ar1_matrix(n_t, n_tr, p$ar1, p$sd_residual, p$residual_df)
+
+  # Drawn last, so that the other components are the same as without them
+  # for a given seed
+  if (n_s > 1 && p$sd_session > 0) {
+    v <- stats::rnorm(n_p * n_s, 0, p$sd_session)
+    trial_mean <- trial_mean + v[(trial_p - 1) * n_s + trial_s]
+  }
+  if (has_group && p$sd_group > 0) {
+    d <- stats::rnorm(n_p, 0, p$sd_group) * group01
+    trial_mean <- trial_mean + d[trial_p]
+  }
+
   y <- as.vector(resid) + rep(curve, times = n_tr) +
     rep(trial_mean, each = n_t) +
     rep(trial_effect, each = n_t) * rep(weight, times = n_tr)
@@ -272,8 +330,9 @@ simulate_series <- function(p, has_condition, has_group) {
   row_trial <- rep(seq_len(n_tr), each = n_t)
   out <- data.frame(
     participant = factor(participant[trial_p[row_trial]], levels = participant),
-    trial = factor(sprintf(paste0("%s_t%0", tid_width, "d"),
-                           participant[trial_p], trial_index)[row_trial]),
+    trial = factor(trial_ids(participant[trial_p],
+                             if (n_s > 1) session_labels[trial_s],
+                             trial_index, tid_width)[row_trial]),
     trial_index = trial_index[row_trial],
     time = rep(time, times = n_tr),
     y = y
@@ -282,12 +341,22 @@ simulate_series <- function(p, has_condition, has_group) {
     out$group <- factor(c("control", "treatment")[group01[trial_p[row_trial]] + 1],
                         levels = c("control", "treatment"))
   }
+  if (n_s > 1) {
+    out$session <- factor(session_labels[trial_s[row_trial]],
+                          levels = session_labels)
+  }
   if (has_condition) {
     out$condition <- factor(c("A", "B")[cond01[row_trial] + 1],
                             levels = c("A", "B"))
   }
   out$trial <- factor(out$trial, levels = unique(out$trial))
   order_columns(out)
+}
+
+trial_ids <- function(participant, session, index, width) {
+  prefix <- if (is.null(session)) participant else
+    paste(participant, session, sep = "_")
+  sprintf(paste0("%s_t%0", width, "d"), prefix, index)
 }
 
 # Trial random intercepts, optionally AR(1) across consecutive trials of the
@@ -343,7 +412,9 @@ ar1_matrix <- function(n_t, n_series, phi, sd, df = Inf) {
 aggregate_level <- function(data, level, has_condition, has_group) {
   if (level == "timeseries") return(data)
 
-  keys <- c("participant", if (has_group) "group", "trial", "trial_index",
+  has_session <- "session" %in% names(data)
+  keys <- c("participant", if (has_group) "group",
+            if (has_session) "session", "trial", "trial_index",
             if (has_condition) "condition")
   trial_id <- data$trial
   first <- !duplicated(trial_id)
@@ -352,13 +423,14 @@ aggregate_level <- function(data, level, has_condition, has_group) {
   trials$peak <- as.vector(tapply(data$y, trial_id, max))[as.integer(trials$trial)]
   if (level == "trial") return(trials)
 
-  by <- c("participant", if (has_group) "group", if (has_condition) "condition")
+  by <- c("participant", if (has_group) "group", if (has_session) "session",
+          if (has_condition) "condition")
   agg <- stats::aggregate(trials[c("y", "peak")], by = trials[by], FUN = mean)
   agg[do.call(order, unname(as.list(agg[by]))), , drop = FALSE]
 }
 
 order_columns <- function(data) {
-  first <- c("participant", "group", "trial", "trial_index", "condition",
+  first <- c("participant", "group", "session", "trial", "trial_index", "condition",
              "time", "y", "peak")
   data[c(intersect(first, names(data)), setdiff(names(data), first))]
 }
