@@ -19,6 +19,7 @@ sim_blocks(
   sd_slope = 0,
   sd_group = 0,
   sd_session = 0,
+  effect_from_session = 1,
   sd_trial = 0.5,
   sd_residual = 1,
   ar1 = 0.9,
@@ -83,6 +84,11 @@ with mean \code{effect_group}; e.g. a coefficient of variation of 1.2 is
 
 \item{sd_session}{Standard deviation of session random intercepts within
 participants (used when \code{n_sessions > 1}).}
+
+\item{effect_from_session}{First session in which the group-dependent
+effects (\code{effect_group}, \code{sd_group}, \code{effect_interaction}) are present.
+The default, 1, applies them in every session; e.g. 2 makes session 1 a
+baseline measurement taken before the intervention.}
 
 \item{sd_trial}{Standard deviation of trial random intercepts.}
 
@@ -170,6 +176,12 @@ the beginning of each session. With \code{sd_group > 0}, the group effect
 varies between participants of the second group: \eqn{\beta_g} is
 replaced by \eqn{\beta_g + d_i}, with \eqn{d_i \sim N(0, \sigma_g^2)},
 to simulate heterogeneous treatment effects in between-group designs.
+With \code{effect_from_session = k}, all group-dependent effects
+(\code{effect_group}, \code{sd_group} and \code{effect_interaction}) apply only from
+session \eqn{k} onwards, so earlier sessions are baseline measurements
+in which the groups differ only by chance (pre/post or longitudinal
+trials, in which the effect of interest is the group-by-session
+interaction).
 
 With the default constant weight, in a model containing \code{condition}
 (and/or \code{group}) the corresponding fixed-effect coefficient estimates
@@ -195,4 +207,10 @@ d_sess <- sim_blocks("between", level = "trial", n_participants = 20,
                      n_sessions = 3, n_trials = 10, sd_session = 0.5,
                      effect_group = 0.4, sd_group = 0.5, seed = 1)
 head(d_sess)
+
+# Pre/post trial: session 1 is a baseline before the intervention
+d_pp <- sim_blocks("between", level = "participant", n_participants = 40,
+                   n_sessions = 2, n_trials = 10, sd_session = 0.5,
+                   effect_group = 0.5, effect_from_session = 2, seed = 1)
+aggregate(y ~ group + session, data = d_pp, FUN = mean)
 }

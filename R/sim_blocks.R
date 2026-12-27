@@ -32,6 +32,12 @@
 #' varies between participants of the second group: \eqn{\beta_g} is
 #' replaced by \eqn{\beta_g + d_i}, with \eqn{d_i \sim N(0, \sigma_g^2)},
 #' to simulate heterogeneous treatment effects in between-group designs.
+#' With `effect_from_session = k`, all group-dependent effects
+#' (`effect_group`, `sd_group` and `effect_interaction`) apply only from
+#' session \eqn{k} onwards, so earlier sessions are baseline measurements
+#' in which the groups differ only by chance (pre/post or longitudinal
+#' trials, in which the effect of interest is the group-by-session
+#' interaction).
 #'
 #' With the default constant weight, in a model containing `condition`
 #' (and/or `group`) the corresponding fixed-effect coefficient estimates
@@ -75,6 +81,10 @@
 #'   designs). Values greater than zero give heterogeneous treatment effects
 #'   with mean `effect_group`; e.g. a coefficient of variation of 1.2 is
 #'   `sd_group = 1.2 * effect_group`.
+#' @param effect_from_session First session in which the group-dependent
+#'   effects (`effect_group`, `sd_group`, `effect_interaction`) are present.
+#'   The default, 1, applies them in every session; e.g. 2 makes session 1 a
+#'   baseline measurement taken before the intervention.
 #' @param sd_session Standard deviation of session random intercepts within
 #'   participants (used when `n_sessions > 1`).
 #' @param sd_trial Standard deviation of trial random intercepts.
@@ -138,6 +148,12 @@
 #'                      n_sessions = 3, n_trials = 10, sd_session = 0.5,
 #'                      effect_group = 0.4, sd_group = 0.5, seed = 1)
 #' head(d_sess)
+#'
+#' # Pre/post trial: session 1 is a baseline before the intervention
+#' d_pp <- sim_blocks("between", level = "participant", n_participants = 40,
+#'                    n_sessions = 2, n_trials = 10, sd_session = 0.5,
+#'                    effect_group = 0.5, effect_from_session = 2, seed = 1)
+#' aggregate(y ~ group + session, data = d_pp, FUN = mean)
 #' @export
 sim_blocks <- function(design = c("within", "between", "mixed"),
                        level = c("timeseries", "trial", "participant"),
@@ -153,6 +169,7 @@ sim_blocks <- function(design = c("within", "between", "mixed"),
                        sd_slope = 0,
                        sd_group = 0,
                        sd_session = 0,
+                       effect_from_session = 1,
                        sd_trial = 0.5,
                        sd_residual = 1,
                        ar1 = 0.9,
@@ -178,6 +195,13 @@ sim_blocks <- function(design = c("within", "between", "mixed"),
   }
   check_count(n_sessions, "n_sessions", min = 1)
   check_count(n_time, "n_time", min = 1)
+  check_count(effect_from_session, "effect_from_session", min = 1)
+  if (effect_from_session > n_sessions) {
+    cli::cli_abort(
+      "{.arg effect_from_session} ({effect_from_session}) cannot be larger
+       than {.arg n_sessions} ({n_sessions})."
+    )
+  }
   check_number(sampling_rate, "sampling_rate", min = 0, min_inclusive = FALSE)
   check_number(effect_condition, "effect_condition")
   check_number(effect_group, "effect_group")
@@ -253,6 +277,7 @@ sim_blocks <- function(design = c("within", "between", "mixed"),
     effect_condition = effect_condition, effect_group = effect_group,
     effect_interaction = effect_interaction, sd_participant = sd_participant,
     sd_slope = sd_slope, sd_group = sd_group, sd_session = sd_session,
+    effect_from_session = effect_from_session,
     sd_trial = sd_trial, sd_residual = sd_residual,
     ar1 = ar1, prop_condition = prop_condition, effect_onset = effect_onset,
     ar1_trials = ar1_trials, residual_df = residual_df,
@@ -301,9 +326,11 @@ simulate_series <- function(p, has_condition, has_group) {
   }
   u <- trial_intercepts(kb, p$sd_trial, p$ar1_trials)
 
-  trial_mean <- p$effect_group * group01[trial_p] + b0[trial_p] + u
+  # Group-dependent effects are present only from effect_from_session on
+  treated <- group01[trial_p] * (trial_s >= p$effect_from_session)
+  trial_mean <- p$effect_group * treated + b0[trial_p] + u
   trial_effect <- p$effect_condition * cond01 +
-    p$effect_interaction * cond01 * group01[trial_p] +
+    p$effect_interaction * cond01 * treated +
     b1[trial_p] * cond01
 
   # Within-trial series: common response curve + AR(1) residuals
@@ -319,8 +346,8 @@ simulate_series <- function(p, has_condition, has_group) {
     trial_mean <- trial_mean + v[(trial_p - 1) * n_s + trial_s]
   }
   if (has_group && p$sd_group > 0) {
-    d <- stats::rnorm(n_p, 0, p$sd_group) * group01
-    trial_mean <- trial_mean + d[trial_p]
+    d <- stats::rnorm(n_p, 0, p$sd_group)
+    trial_mean <- trial_mean + d[trial_p] * treated
   }
 
   y <- as.vector(resid) + rep(curve, times = n_tr) +

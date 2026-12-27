@@ -287,3 +287,33 @@ test_that("ignored session and group arguments trigger warnings", {
   expect_warning(sim_blocks("within", sd_session = 1, n_participants = 4,
                             n_trials = 2, n_time = 2, seed = 1), "sd_session")
 })
+
+test_that("effect_from_session makes earlier sessions a baseline", {
+  kw <- list(design = "mixed", level = "trial", n_participants = 8,
+             n_sessions = 3, n_trials = 4, n_time = 5, sd_session = 0.3,
+             effect_group = 2, sd_group = 1, effect_interaction = 1, seed = 6)
+  a <- do.call(sim_blocks, kw)
+  b <- do.call(sim_blocks, c(kw, effect_from_session = 2))
+  base <- function(d) d$y[d$session == "s1"]
+  later <- function(d) d$y[d$session != "s1"]
+  n0 <- do.call(sim_blocks, modifyList(kw, list(effect_group = 0,
+                                                sd_group = 0,
+                                                effect_interaction = 0)))
+  # Session 1 has no group effects; later sessions have all of them
+  expect_equal(base(b), base(n0))
+  expect_equal(later(b), later(a))
+  expect_identical(a$y, do.call(sim_blocks, c(kw, effect_from_session = 1))$y)
+  expect_error(do.call(sim_blocks, c(kw, effect_from_session = 4)),
+               "effect_from_session")
+})
+
+test_that("a pre/post effect is recovered as a group-by-session interaction", {
+  d <- sim_blocks("between", level = "participant", n_participants = 400,
+                  n_sessions = 2, n_trials = 4, n_time = 5,
+                  effect_group = 0.5, effect_from_session = 2, seed = 7)
+  m <- tapply(d$y, list(d$group, d$session), mean)
+  expect_equal(m["treatment", "s1"] - m["control", "s1"], 0, tolerance = 0.25)
+  did <- (m["treatment", "s2"] - m["treatment", "s1"]) -
+    (m["control", "s2"] - m["control", "s1"])
+  expect_equal(did, 0.5, tolerance = 0.15)
+})

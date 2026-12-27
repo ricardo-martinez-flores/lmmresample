@@ -44,7 +44,9 @@
   `sd_group` makes the group effect vary between participants of the second
   group (mean `effect_group`). With the default values the simulated data
   are the same as before for a given seed, and turning either option on
-  leaves the other components of the data unchanged.
+  leaves the other components of the data unchanged. `effect_from_session`
+  applies the group-dependent effects only from a given session on, so that
+  earlier sessions are baseline measurements (pre/post trials).
 * `boot_ci()` reports the Monte Carlo error of each interval limit (element
   `mc_error`, and the last line of the printed output), and the new argument
   `mc_tol` stops the bootstrap once that error is below a fraction of the
