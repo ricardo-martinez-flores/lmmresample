@@ -42,6 +42,8 @@
   The null hypothesis is still the one of `term`; only the statistic read
   from each refit changes. In `perm_maxt()` custom statistics are combined
   with Wald statistics by min-p, sharing the same permutations and refits.
+  `boot_ci()` also gains `statfun`, for bootstrap confidence intervals of
+  such quantities (one or several, named).
 
 * `sim_blocks()` gains a session level and heterogeneous group effects, for
   power analysis of longitudinal and between-group designs. `n_sessions`

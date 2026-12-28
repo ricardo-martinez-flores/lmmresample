@@ -299,6 +299,14 @@ custom_stat <- function(statfun, fit) {
   as.numeric(v)
 }
 
+# Values of a user statistic that may return several numbers (boot_ci()):
+# NA when the function fails or returns a different number of values.
+custom_values <- function(statfun, fit, n) {
+  v <- tryCatch(statfun(fit), error = function(e) NULL)
+  if (!is.numeric(v) || length(v) != n) return(rep(NA_real_, n))
+  as.numeric(v)
+}
+
 check_statfun <- function(statfun, coef, call = rlang::caller_env()) {
   if (is.null(statfun)) return(invisible(NULL))
   if (!is.function(statfun)) {

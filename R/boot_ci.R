@@ -79,12 +79,34 @@
 #'   state is left unchanged.
 #' @param data The data used to fit `model`, if it cannot be recovered from
 #'   the model call.
+#' @param statfun Optional function of a fitted model returning a number, or
+#'   a (preferably named) numeric vector, for which intervals are computed
+#'   instead of the coefficients (`terms` is then not used). See the section
+#'   on custom statistics.
 #' @param mc_tol Optional tolerance for an adaptive number of replicates.
 #'   Replicates are run in batches (1000, then 500 at a time) until the Monte
 #'   Carlo error of every interval limit is at most `mc_tol` times the width
 #'   of its interval, or `B` replicates have been run. For example,
 #'   `mc_tol = 0.02` stops when repeating the bootstrap would move each limit
 #'   by about 2% of the interval width. Not available for BCa intervals.
+#'
+#' @section Custom statistics:
+#' With `statfun`, the intervals are for any quantity computed from the
+#' fitted model instead of its coefficients, such as the latency or onset of
+#' an effect read from the predicted curves, the time of the peak, or the
+#' difference between conditions in a time window. The function receives
+#' the original model, then every bootstrap refit (and, for BCa, every
+#' leave-one-cluster-out refit), each holding its own data, so [predict()]
+#' and [stats::model.frame()] work as usual. It must return a number or a
+#' numeric vector of fixed length; names of the vector label the intervals.
+#' Refits for which it fails are excluded and counted.
+#'
+#' Statistics that change in steps, such as an onset read from a grid of
+#' time points, have bootstrap distributions with ties and gaps. The
+#' percentile and expanded intervals handle them better than BCa, whose
+#' bias correction and acceleration assume a smooth statistic. With
+#' parallel workers, the function is sent to each worker together with its
+#' environment: refer to functions of other packages as `pkg::fun`.
 #'
 #' @return An object of class `lmmr_boot` with methods for [print()],
 #'   [confint()], [tidy()][generics::tidy] and [plot()].
@@ -125,8 +147,10 @@ boot_ci <- function(model,
                     B = 4999,
                     seed = NULL,
                     data = NULL,
-                    mc_tol = NULL) {
+                    mc_tol = NULL,
+                    statfun = NULL) {
   call <- match.call()
+  statfun_name <- statfun_label(substitute(statfun))
   check_model(model)
   check_column_name(cluster, "cluster")
   resample <- match.arg(resample)
@@ -161,8 +185,36 @@ boot_ci <- function(model,
     length(unique(stratum_of))
 
   nested <- nested_grouping(model, data, cluster)
-  if (is.null(terms)) terms <- default_terms(model, c(cluster, nested))
-  terms <- check_terms(terms, est)
+  if (!is.null(statfun)) {
+    if (!is.function(statfun)) {
+      cli::cli_abort("{.arg statfun} must be a function of a fitted model.")
+    }
+    if (!is.null(terms)) {
+      cli::cli_abort("{.arg terms} and {.arg statfun} cannot be used
+                      together.")
+    }
+    v <- tryCatch(statfun(model), error = function(e) e)
+    if (inherits(v, "error")) {
+      cli::cli_abort("{.arg statfun} failed on the fitted model:
+                      {conditionMessage(v)}")
+    }
+    if (!is.numeric(v) || length(v) < 1 || anyNA(v)) {
+      cli::cli_abort("{.arg statfun} must return one or more numbers for the
+                      fitted model.")
+    }
+    terms <- if (!is.null(names(v)) && all(nzchar(names(v))) &&
+                 !anyDuplicated(names(v))) {
+      names(v)
+    } else if (length(v) == 1) {
+      statfun_name
+    } else {
+      paste0(statfun_name, "[", seq_along(v), "]")
+    }
+    est <- stats::setNames(as.numeric(v), terms)
+  } else {
+    if (is.null(terms)) terms <- default_terms(model, c(cluster, nested))
+    terms <- check_terms(terms, est)
+  }
   refit <- make_refitter(model)
   make_data <- if (resample == "case") {
     case_resampler(data, cluster, nested, stratum_of)
@@ -173,7 +225,8 @@ boot_ci <- function(model,
   ids <- with_seed(seed, make_data$draw(B))
   use_progress <- requireNamespace("progressr", quietly = TRUE)
   p <- if (use_progress) progressr::progressor(steps = B) else NULL
-  worker <- boot_worker(refit, replicate_data(make_data$build, ids), terms, p)
+  worker <- boot_worker(refit, replicate_data(make_data$build, ids), terms, p,
+                        statfun)
   packages <- refit_packages(model)
   run_batch <- function(idx) {
     future.apply::future_lapply(idx, worker, future.seed = FALSE,
@@ -190,7 +243,8 @@ boot_ci <- function(model,
 
   # Jackknife (leave one cluster out) only needed for BCa acceleration
   jack <- if (ci == "bca") {
-    loso_refits(refit, data, cluster, terms, packages = packages)$estimates
+    loso_refits(refit, data, cluster, terms, packages = packages,
+                statfun = statfun)$estimates
   } else {
     NULL
   }
@@ -221,8 +275,9 @@ boot_ci <- function(model,
   used <- stats::complete.cases(boot)
   if (sum(!used) / B_run > 0.05) {
     cli::cli_warn(c(
-      "{sum(!used)} of {B_run} bootstrap refits failed or did not converge
-       and were excluded.",
+      "{sum(!used)} of {B_run} bootstrap refits {if (is.null(statfun))
+       'failed or did not converge' else 'failed, did not converge or gave
+       no value of {.arg statfun}'} and were excluded.",
       "i" = "Consider simplifying the random-effects structure."
     ))
   }
@@ -244,6 +299,7 @@ boot_ci <- function(model,
       B_used = sum(used),
       B_run = B_run,
       mc_tol = mc_tol,
+      custom = !is.null(statfun),
       seed = seed,
       call = call
     ),
@@ -256,10 +312,12 @@ boot_ci <- function(model,
 
 # Function run by the workers for each replicate, built outside boot_ci()
 # so that its environment does not carry the model and the data.
-boot_worker <- function(refit, make_data, terms, progress = NULL) {
+boot_worker <- function(refit, make_data, terms, progress = NULL,
+                        statfun = NULL) {
   force(refit); force(make_data); force(terms); force(progress)
+  force(statfun)
   function(b) {
-    res <- safe_refit_estimates(refit, make_data(b), terms)
+    res <- safe_refit_estimates(refit, make_data(b), terms, statfun)
     if (!is.null(progress)) progress()
     res
   }
@@ -528,6 +586,7 @@ print.lmmr_boot <- function(x, digits = 3, ...) {
     Upper = f(iv$conf.high),
     check.names = FALSE
   )
+  if (isTRUE(x$custom)) names(tab)[1] <- "Statistic"
   cat(100 * x$level, "% ", ci_label(x$ci), " intervals\n", sep = "")
   print(tab, row.names = FALSE, right = FALSE)
   B_run <- if (is.null(x$B_run)) x$B else x$B_run

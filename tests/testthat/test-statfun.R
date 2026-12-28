@@ -106,3 +106,61 @@ test_that("perm_spec validates statfun", {
   expect_equal(perm_spec(m, "condition:time", statfun = function(f) 1)$statfun_name,
                "statfun")
 })
+
+# boot_ci() ------------------------------------------------------------------
+
+boot_data <- function() {
+  sim_blocks("within", level = "trial", n_participants = 10, n_trials = 6,
+             effect_condition = 0.5, seed = 8)
+}
+cond_b <- function(fit) unname(lme4::fixef(fit)["conditionB"])
+two_values <- function(fit) {
+  b <- unname(lme4::fixef(fit)["conditionB"])
+  c(slope = b, double = 2 * b)
+}
+
+test_that("a statfun returning a coefficient reproduces boot_ci", {
+  skip_if_not_installed("lme4")
+  m <- lme4::lmer(y ~ condition + (1 | participant), data = boot_data())
+  for (rs in c("case", "wild")) {
+    a <- boot_ci(m, "participant", resample = rs, terms = "conditionB",
+                 B = 29, seed = 3)
+    b <- boot_ci(m, "participant", resample = rs, B = 29, seed = 3,
+                 statfun = cond_b)
+    expect_equal(unname(b$boot[, 1]), unname(a$boot[, 1]), tolerance = 1e-8)
+    expect_equal(b$intervals$term, "cond_b")
+    expect_equal(b$intervals$conf.low, a$intervals$conf.low, tolerance = 1e-8)
+    expect_equal(b$intervals$conf.high, a$intervals$conf.high,
+                 tolerance = 1e-8)
+  }
+  expect_output(print(b), "Statistic")
+})
+
+test_that("statfun gives named intervals, also with BCa", {
+  skip_if_not_installed("lme4")
+  m <- lme4::lmer(y ~ condition + (1 | participant), data = boot_data())
+  r <- boot_ci(m, "participant", ci = "bca", B = 29, seed = 1,
+               statfun = two_values)
+  expect_equal(r$intervals$term, c("slope", "double"))
+  expect_equal(r$intervals$conf.low[2], 2 * r$intervals$conf.low[1],
+               tolerance = 1e-8)
+  expect_equal(ncol(r$jackknife), 2)
+})
+
+test_that("bootstrap refits carry their data", {
+  skip_if_not_installed("lme4")
+  m <- lme4::lmer(y ~ condition + (1 | participant), data = boot_data())
+  n_cl <- function(fit) length(unique(stats::model.frame(fit)$participant))
+  r <- boot_ci(m, "participant", ci = "percentile", B = 9, seed = 1,
+               statfun = n_cl)
+  expect_true(all(r$boot[, 1] == 10))
+})
+
+test_that("boot_ci validates statfun", {
+  skip_if_not_installed("lme4")
+  m <- lme4::lmer(y ~ condition + (1 | participant), data = boot_data())
+  expect_error(boot_ci(m, "participant", terms = "conditionB",
+                       statfun = cond_b, B = 5), "cannot be used together")
+  expect_error(boot_ci(m, "participant", statfun = broken, B = 5),
+               "failed on the fitted model")
+})

@@ -15,7 +15,8 @@ boot_ci(
   B = 4999,
   seed = NULL,
   data = NULL,
-  mc_tol = NULL
+  mc_tol = NULL,
+  statfun = NULL
 )
 }
 \arguments{
@@ -54,6 +55,11 @@ Carlo error of every interval limit is at most \code{mc_tol} times the width
 of its interval, or \code{B} replicates have been run. For example,
 \code{mc_tol = 0.02} stops when repeating the bootstrap would move each limit
 by about 2\% of the interval width. Not available for BCa intervals.}
+
+\item{statfun}{Optional function of a fitted model returning a number, or
+a (preferably named) numeric vector, for which intervals are computed
+instead of the coefficients (\code{terms} is then not used). See the section
+on custom statistics.}
 }
 \value{
 An object of class \code{lmmr_boot} with methods for \code{\link[=print]{print()}},
@@ -122,6 +128,26 @@ shared by all participants), the intervals reflect sampling of clusters
 only and a warning is given; \code{\link[lme4:bootMer]{lme4::bootMer()}} provides a parametric
 alternative.
 }
+\section{Custom statistics}{
+
+With \code{statfun}, the intervals are for any quantity computed from the
+fitted model instead of its coefficients, such as the latency or onset of
+an effect read from the predicted curves, the time of the peak, or the
+difference between conditions in a time window. The function receives
+the original model, then every bootstrap refit (and, for BCa, every
+leave-one-cluster-out refit), each holding its own data, so \code{\link[=predict]{predict()}}
+and \code{\link[stats:model.frame]{stats::model.frame()}} work as usual. It must return a number or a
+numeric vector of fixed length; names of the vector label the intervals.
+Refits for which it fails are excluded and counted.
+
+Statistics that change in steps, such as an onset read from a grid of
+time points, have bootstrap distributions with ties and gaps. The
+percentile and expanded intervals handle them better than BCa, whose
+bias correction and acceleration assume a smooth statistic. With
+parallel workers, the function is sent to each worker together with its
+environment: refer to functions of other packages as \code{pkg::fun}.
+}
+
 \examples{
 d <- sim_blocks("within", level = "trial", n_participants = 12,
                 n_trials = 10, effect_condition = 0.5, seed = 1)

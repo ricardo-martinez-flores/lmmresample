@@ -61,7 +61,8 @@ diag_loso <- function(model, cluster, terms = NULL, data = NULL) {
 }
 
 # Leave-one-cluster-out refits (also used for BCa acceleration).
-loso_refits <- function(refit, data, cluster, coefs, packages = character(0)) {
+loso_refits <- function(refit, data, cluster, coefs, packages = character(0),
+                        statfun = NULL) {
   ids <- unique(as.character(data[[cluster]]))
   if (length(ids) < 3) {
     cli::cli_abort("At least 3 levels of {.field {cluster}} are needed.",
@@ -70,7 +71,7 @@ loso_refits <- function(refit, data, cluster, coefs, packages = character(0)) {
   out <- future.apply::future_lapply(ids, function(id) {
     newdata <- droplevels(data[as.character(data[[cluster]]) != id, ,
                                drop = FALSE])
-    safe_refit_estimates(refit, newdata, coefs)
+    safe_refit_estimates(refit, newdata, coefs, statfun)
   }, future.seed = FALSE, future.packages = packages)
   est <- matrix(vapply(out, function(o) o$est, numeric(length(coefs))),
                 ncol = length(coefs), byrow = TRUE,
@@ -81,13 +82,17 @@ loso_refits <- function(refit, data, cluster, coefs, packages = character(0)) {
 }
 
 # Refit and return fixed-effect estimates, recording problems.
-safe_refit_estimates <- function(refit, newdata, coefs) {
+safe_refit_estimates <- function(refit, newdata, coefs, statfun = NULL) {
   res <- safe_fit(refit, newdata)
   if (is.null(res$fit)) {
     return(list(est = stats::setNames(rep(NA_real_, length(coefs)), coefs),
                 status = "failed"))
   }
-  est <- fixed_estimates(res$fit)[coefs]
+  est <- if (is.null(statfun)) {
+    fixed_estimates(res$fit)[coefs]
+  } else {
+    custom_values(statfun, res$fit, length(coefs))
+  }
   names(est) <- coefs
   if (anyNA(est) && res$status == "ok") res$status <- "failed"
   if (res$status == "nonconverged") est[] <- NA_real_
