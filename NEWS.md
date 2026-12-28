@@ -36,6 +36,13 @@
   statistics are at least as extreme as the observed one; most refits are
   saved for tests far from significance, and small p-values keep full
   precision.
+* `perm_test()` and `perm_spec()` gain `statfun`, a function of the fitted
+  model that replaces the Wald statistic by any number computed from it,
+  such as the latency or onset of an effect read from the predicted curves.
+  The null hypothesis is still the one of `term`; only the statistic read
+  from each refit changes. In `perm_maxt()` custom statistics are combined
+  with Wald statistics by min-p, sharing the same permutations and refits.
+
 * `sim_blocks()` gains a session level and heterogeneous group effects, for
   power analysis of longitudinal and between-group designs. `n_sessions`
   simulates several sessions per participant (participant, session, trial),

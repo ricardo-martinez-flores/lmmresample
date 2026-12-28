@@ -10,6 +10,13 @@
 #' @param coef Optional coefficient(s) of `term` (only with a single term).
 #' @param family If `FALSE`, the tests are run with the same permutations
 #'   but kept out of the family-wise correction (e.g. secondary outcomes).
+#' @param statfun Optional function of a fitted model returning a single
+#'   number, used as the statistic instead of the Wald statistic (only with a
+#'   single term). The null hypothesis is still the one of `term`. See the
+#'   section on custom statistics in [perm_test()]. In [perm_maxt()] its
+#'   absolute value is used (two-sided test), and families that include it
+#'   are combined by min-p. To test a term with both its Wald statistic and a
+#'   custom statistic, give two specifications.
 #' @return An object of class `lmmr_spec`.
 #' @seealso [perm_maxt()]
 #' @examples
@@ -18,7 +25,8 @@
 #' perm_spec(lm(y ~ condition + participant, data = d), "condition")
 #' @export
 perm_spec <- function(model, term, coef = NULL, data = NULL, variable = NULL,
-                      covariates = NULL, family = TRUE) {
+                      covariates = NULL, family = TRUE, statfun = NULL) {
+  statfun_name <- statfun_label(substitute(statfun))
   check_model(model)
   if (!is.character(term) || length(term) < 1 || anyNA(term) ||
       any(!nzchar(term)) || anyDuplicated(term)) {
@@ -35,11 +43,16 @@ perm_spec <- function(model, term, coef = NULL, data = NULL, variable = NULL,
   if (!is.logical(family) || length(family) != 1 || is.na(family)) {
     cli::cli_abort("{.arg family} must be {.code TRUE} or {.code FALSE}.")
   }
+  check_statfun(statfun, coef)
+  if (!is.null(statfun) && length(term) > 1) {
+    cli::cli_abort("{.arg statfun} can only be given with a single term.")
+  }
   data <- model_data(model, data)
   for (t in term) term_info(model, t)
   structure(list(model = model, term = term, coef = coef, data = data,
                  variable = variable, covariates = covariates,
-                 family = family),
+                 family = family, statfun = statfun,
+                 statfun_name = if (!is.null(statfun)) statfun_name),
             class = "lmmr_spec")
 }
 
@@ -94,10 +107,11 @@ print.lmmr_spec <- function(x, ...) {
 #'   within its own permutation distribution, and the smallest p-value across
 #'   tests is recorded. It accepts statistics on different scales, such as a
 #'   *t* for a main effect and a chi-square for a condition by spline-of-time
-#'   interaction, and gives each test the same weight.
+#'   interaction, or a custom statistic from `perm_spec(statfun = )`, and
+#'   gives each test the same weight.
 #'
 #' With `combine = "auto"`, max-t is used when every term has a single
-#' coefficient and min-p otherwise.
+#' coefficient and no custom statistic, and min-p otherwise.
 #'
 #' * `adjust = "single-step"`: the adjusted p-value of each test is the
 #'   proportion of permutations whose maximum statistic (or minimum p-value)
@@ -213,6 +227,12 @@ perm_maxt <- function(...,
     resolved <- resolve_all("freedman-lane")
   }
   resampling <- resolved[[1]]$method
+  # Custom statistics: label in place of the coefficients
+  statfuns <- lapply(tests, function(t) specs[[t$spec]]$statfun)
+  for (j in which(!vapply(statfuns, is.null, logical(1)))) {
+    resolved[[j]]$coefs <- specs[[tests[[j]]$spec]]$statfun_name
+    resolved[[j]]$type <- "custom"
+  }
   k <- length(tests)
   labels <- vapply(tests, function(t) t$label, character(1))
   if (anyDuplicated(labels)) {
@@ -229,7 +249,7 @@ perm_maxt <- function(...,
   if (combine == "max-t" && any(types[in_family] != "t")) {
     cli::cli_abort(c(
       "With {.code combine = \"max-t\"} every tested term must have a single
-       coefficient.",
+       coefficient and no custom statistic.",
       "i" = "Use {.code combine = \"min-p\"} to combine statistics on
              different scales."
     ))
@@ -282,6 +302,8 @@ perm_maxt <- function(...,
     m <- specs[[spec_of[j]]]$model
     if (types[j] == "chi2") {
       wald_chi2(m, resolved[[j]]$coefs)[[1]]
+    } else if (types[j] == "custom") {
+      abs(custom_stat(statfuns[[j]], m))
     } else {
       abs(coef_stats(m, resolved[[j]]$coefs)[[1]])
     }
@@ -297,7 +319,8 @@ perm_maxt <- function(...,
          make_data = replicate_data(g$engine$make_data,
                                     g$engine$translate(draws_ref, ref)),
          coefs = lapply(g$tests, function(j) resolved[[j]]$coefs),
-         types = types[g$tests])
+         types = types[g$tests],
+         statfuns = statfuns[g$tests])
   })
   order_tests <- unlist(lapply(groups, function(g) g$tests))
 
@@ -348,10 +371,12 @@ perm_maxt <- function(...,
         term = vapply(tests, function(t) t$term, character(1)),
         coef = vapply(resolved, function(t) paste(t$coefs, collapse = ", "),
                       character(1)),
-        stat = ifelse(types == "chi2",
-                      paste0("chi2(", vapply(resolved, function(t) {
-                        length(t$coefs)
-                      }, integer(1)), ")"), "|t|"),
+        stat = vapply(seq_len(k), function(j) {
+          switch(types[j],
+                 chi2 = paste0("chi2(", length(resolved[[j]]$coefs), ")"),
+                 custom = paste0("|", resolved[[j]]$coefs, "|"),
+                 "|t|")
+        }, character(1)),
         statistic = unname(observed),
         p.value = p_unadj,
         p.adjusted = p_adj,
@@ -392,6 +417,8 @@ maxt_worker <- function(jobs, progress = NULL) {
         if (is.null(res$fit)) return(NA_real_)
         if (job$types[i] == "chi2") {
           wald_chi2(res$fit, job$coefs[[i]])[[1]]
+        } else if (job$types[i] == "custom") {
+          custom_stat(job$statfuns[[i]], res$fit)
         } else {
           coef_stats(res$fit, job$coefs[[i]])[[1]]
         }

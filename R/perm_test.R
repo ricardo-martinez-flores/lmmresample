@@ -140,6 +140,28 @@
 #' @param sequential Optional number of exceedances `h` for sequential
 #'   stopping (Besag & Clifford, 1991), e.g. `10`. See the section on
 #'   sequential stopping.
+#' @param statfun Optional function of a fitted model returning a single
+#'   number, used as the test statistic instead of the Wald statistic of
+#'   `term`. See the section on custom statistics.
+#'
+#' @section Custom statistics:
+#' By default the statistic is the Wald statistic of `term`. With
+#' `statfun`, any number computed from the fitted model is used instead,
+#' such as the latency or onset of an effect read from the predicted curves,
+#' or the difference between conditions in a time window of interest. The
+#' function receives the original model and then each refitted model, which
+#' holds its own (resampled) data, so [predict()] and [stats::model.frame()]
+#' work as usual; it must return a single number. Refits for which it fails
+#' or returns `NA` are excluded and counted.
+#'
+#' The null hypothesis does not change: it is still the one defined by
+#' `term`, from which Freedman-Lane builds the reduced model, or by the
+#' relabelled variable. Only the statistic read from each refit changes, so
+#' `statfun` should measure an effect of `term` (for example, a statistic
+#' about the condition difference when testing `"condition:time"`).
+#' `alternative` applies to the value returned. With parallel workers, the
+#' function is sent to each worker together with its environment: refer to
+#' functions of other packages as `pkg::fun`.
 #'
 #' @return An object of class `lmmr_perm` with methods for [print()],
 #'   [summary()], [tidy()][generics::tidy] and [plot()]. Its elements include:
@@ -213,8 +235,10 @@ perm_test <- function(model,
                       data = NULL,
                       variable = NULL,
                       covariates = NULL,
-                      sequential = NULL) {
+                      sequential = NULL,
+                      statfun = NULL) {
   call <- match.call()
+  statfun_name <- statfun_label(substitute(statfun))
   check_model(model)
   check_column_name(term, "term")
   method <- match.arg(method)
@@ -225,10 +249,15 @@ perm_test <- function(model,
                     names.")
   }
   if (!is.null(sequential)) check_count(sequential, "sequential", min = 1)
+  check_statfun(statfun, coef)
 
   data <- model_data(model, data)
   test <- resolve_test(model, data, term, coef, method, variable = variable,
                        unit = unit, covariates = covariates)
+  if (!is.null(statfun)) {
+    test$coefs <- statfun_name
+    test$type <- "custom"
+  }
   if (test$type == "chi2" && alternative != "two.sided") {
     cli::cli_abort("One-sided alternatives are only available for terms with
                     a single coefficient.")
@@ -246,12 +275,18 @@ perm_test <- function(model,
 
   observed <- if (test$type == "chi2") {
     wald_chi2(model, test$coefs)[[1]]
+  } else if (test$type == "custom") {
+    custom_stat(statfun, model)
   } else {
     coef_stats(model, test$coefs)[[1]]
   }
   if (is.na(observed)) {
-    cli::cli_abort("The observed statistic for {.val {term}} is not
-                    available (coefficient not estimable).")
+    cli::cli_abort(if (test$type == "custom") {
+      "{.arg statfun} did not return a number for the fitted model."
+    } else {
+      "The observed statistic for {.val {term}} is not available
+       (coefficient not estimable)."
+    })
   }
 
   draws <- with_seed(seed, engine$draw(B))
@@ -260,7 +295,7 @@ perm_test <- function(model,
   res <- run_sequential(
     refit, replicate_data(engine$make_data, draws), B, test$coefs, test$type,
     packages = refit_packages(model), observed = observed,
-    alternative = p_alt, h = sequential
+    alternative = p_alt, h = sequential, statfun = statfun
   )
 
   null <- res$stats[, 1]
@@ -271,7 +306,9 @@ perm_test <- function(model,
   if (sum(!used) / B_run > 0.05) {
     cli::cli_warn(c(
       "{sum(!used)} of {B_run} refits ({round(100 * sum(!used) / B_run)}%)
-       failed or did not converge and were excluded.",
+       {if (test$type == 'custom') 'failed, did not converge or gave no value
+       of {.arg statfun}' else 'failed or did not converge'} and were
+       excluded.",
       "i" = "The permutation distribution may be biased. Consider
              simplifying the random-effects structure."
     ))
@@ -294,7 +331,8 @@ perm_test <- function(model,
       coef = test$coefs,
       method = test$method,
       stat_type = test$type,
-      stat_label = if (test$type == "chi2") "chi2" else stat_label(model),
+      stat_label = switch(test$type, chi2 = "chi2", custom = statfun_name,
+                          stat_label(model)),
       df = length(test$coefs),
       unit = unit,
       exchange = exchange,
@@ -369,7 +407,9 @@ check_permutation_space <- function(n_perm, B, exchange, unit,
 #' @export
 print.lmmr_perm <- function(x, digits = 3, ...) {
   cat("\nPermutation test for `", x$term, "`", sep = "")
-  if (length(x$coef) > 1) {
+  if (identical(x$stat_type, "custom")) {
+    cat(" (custom statistic `", x$coef, "`)", sep = "")
+  } else if (length(x$coef) > 1) {
     cat(" (", length(x$coef), " coefficients)", sep = "")
   } else if (x$coef != x$term) {
     cat(" (coefficient `", x$coef, "`)", sep = "")

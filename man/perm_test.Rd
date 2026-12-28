@@ -18,7 +18,8 @@ perm_test(
   data = NULL,
   variable = NULL,
   covariates = NULL,
-  sequential = NULL
+  sequential = NULL,
+  statfun = NULL
 )
 }
 \arguments{
@@ -68,6 +69,10 @@ to which the relabelled variable is orthogonalised (Smith procedure).}
 \item{sequential}{Optional number of exceedances \code{h} for sequential
 stopping (Besag & Clifford, 1991), e.g. \code{10}. See the section on
 sequential stopping.}
+
+\item{statfun}{Optional function of a fitted model returning a single
+number, used as the test statistic instead of the Wald statistic of
+\code{term}. See the section on custom statistics.}
 }
 \value{
 An object of class \code{lmmr_perm} with methods for \code{\link[=print]{print()}},
@@ -193,6 +198,27 @@ polynomials of time (e.g. \code{poly(time, 3)}): the condition term is then the
 average difference over the analysed window and is tested with
 Freedman-Lane, while the condition-by-polynomial terms test differences in
 the shape of the curve.
+}
+
+\section{Custom statistics}{
+
+By default the statistic is the Wald statistic of \code{term}. With
+\code{statfun}, any number computed from the fitted model is used instead,
+such as the latency or onset of an effect read from the predicted curves,
+or the difference between conditions in a time window of interest. The
+function receives the original model and then each refitted model, which
+holds its own (resampled) data, so \code{\link[=predict]{predict()}} and \code{\link[stats:model.frame]{stats::model.frame()}}
+work as usual; it must return a single number. Refits for which it fails
+or returns \code{NA} are excluded and counted.
+
+The null hypothesis does not change: it is still the one defined by
+\code{term}, from which Freedman-Lane builds the reduced model, or by the
+relabelled variable. Only the statistic read from each refit changes, so
+\code{statfun} should measure an effect of \code{term} (for example, a statistic
+about the condition difference when testing \code{"condition:time"}).
+\code{alternative} applies to the value returned. With parallel workers, the
+function is sent to each worker together with its environment: refer to
+functions of other packages as \code{pkg::fun}.
 }
 
 \examples{

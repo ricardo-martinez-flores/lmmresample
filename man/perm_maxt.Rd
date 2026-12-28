@@ -79,11 +79,12 @@ term must have a single coefficient (absolute \emph{t} statistics).
 within its own permutation distribution, and the smallest p-value across
 tests is recorded. It accepts statistics on different scales, such as a
 \emph{t} for a main effect and a chi-square for a condition by spline-of-time
-interaction, and gives each test the same weight.
+interaction, or a custom statistic from \code{perm_spec(statfun = )}, and
+gives each test the same weight.
 }
 
 With \code{combine = "auto"}, max-t is used when every term has a single
-coefficient and min-p otherwise.
+coefficient and no custom statistic, and min-p otherwise.
 \itemize{
 \item \code{adjust = "single-step"}: the adjusted p-value of each test is the
 proportion of permutations whose maximum statistic (or minimum p-value)

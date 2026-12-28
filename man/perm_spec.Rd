@@ -11,7 +11,8 @@ perm_spec(
   data = NULL,
   variable = NULL,
   covariates = NULL,
-  family = TRUE
+  family = TRUE,
+  statfun = NULL
 )
 }
 \arguments{
@@ -37,6 +38,14 @@ to which the relabelled variable is orthogonalised (Smith procedure).}
 
 \item{family}{If \code{FALSE}, the tests are run with the same permutations
 but kept out of the family-wise correction (e.g. secondary outcomes).}
+
+\item{statfun}{Optional function of a fitted model returning a single
+number, used as the statistic instead of the Wald statistic (only with a
+single term). The null hypothesis is still the one of \code{term}. See the
+section on custom statistics in \code{\link[=perm_test]{perm_test()}}. In \code{\link[=perm_maxt]{perm_maxt()}} its
+absolute value is used (two-sided test), and families that include it
+are combined by min-p. To test a term with both its Wald statistic and a
+custom statistic, give two specifications.}
 }
 \value{
 An object of class \code{lmmr_spec}.

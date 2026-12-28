@@ -246,7 +246,7 @@ safe_fit <- function(refit, newdata) {
 # Refit and extract statistics, recording problems instead of failing.
 # Returns list(stat = named numeric, status = character(1)). With
 # `type = "chi2"` the statistic is a single Wald chi-square for all `coefs`.
-safe_refit <- function(refit, newdata, coefs, type = "t") {
+safe_refit <- function(refit, newdata, coefs, type = "t", statfun = NULL) {
   res <- safe_fit(refit, newdata)
   if (is.null(res$fit)) {
     n_stat <- if (type == "chi2") 1 else length(coefs)
@@ -256,6 +256,8 @@ safe_refit <- function(refit, newdata, coefs, type = "t") {
   }
   stat <- if (type == "chi2") {
     wald_chi2(res$fit, coefs)
+  } else if (type == "custom") {
+    stats::setNames(custom_stat(statfun, res$fit), coefs)
   } else {
     coef_stats(res$fit, coefs)
   }
@@ -288,6 +290,33 @@ coef_stats <- function(fit, coefs) {
 }
 
 stat_label <- function(model) "t"
+
+# Value of a user statistic for a fitted model: a single number, or NA when
+# the function fails or returns anything else.
+custom_stat <- function(statfun, fit) {
+  v <- tryCatch(statfun(fit), error = function(e) NA_real_)
+  if (!is.numeric(v) || length(v) != 1) return(NA_real_)
+  as.numeric(v)
+}
+
+check_statfun <- function(statfun, coef, call = rlang::caller_env()) {
+  if (is.null(statfun)) return(invisible(NULL))
+  if (!is.function(statfun)) {
+    cli::cli_abort("{.arg statfun} must be a function of a fitted model
+                    returning a single number.", call = call)
+  }
+  if (!is.null(coef)) {
+    cli::cli_abort("{.arg coef} and {.arg statfun} cannot be used together.",
+                   call = call)
+  }
+  invisible(NULL)
+}
+
+# Label of a user statistic: the name of the function when it was passed by
+# name, otherwise "statfun".
+statfun_label <- function(expr) {
+  if (is.name(expr)) as.character(expr) else "statfun"
+}
 
 # Map a variable name to its coefficient(s), refusing interactions.
 resolve_coef <- function(model, term, coef = NULL, call = rlang::caller_env()) {
@@ -354,11 +383,12 @@ replicate_data <- function(make_data, draws) {
 # Run the refits of replicates `idx` in parallel through the future
 # framework. `make_data(b)` returns the data for replicate b.
 run_refits <- function(refit, make_data, B, coefs, type = "t",
-                       packages = character(0), idx = seq_len(B)) {
+                       packages = character(0), idx = seq_len(B),
+                       statfun = NULL) {
   use_progress <- requireNamespace("progressr", quietly = TRUE)
   p <- if (use_progress) progressr::progressor(steps = length(idx)) else NULL
   results <- future.apply::future_lapply(
-    idx, refit_worker(refit, make_data, coefs, type, p),
+    idx, refit_worker(refit, make_data, coefs, type, p, statfun),
     future.seed = FALSE, future.packages = packages
   )
   nm <- if (type == "chi2") "chi2" else coefs
@@ -369,10 +399,12 @@ run_refits <- function(refit, make_data, B, coefs, type = "t",
   list(stats = stats, status = status)
 }
 
-refit_worker <- function(refit, make_data, coefs, type, progress = NULL) {
+refit_worker <- function(refit, make_data, coefs, type, progress = NULL,
+                         statfun = NULL) {
   force(refit); force(make_data); force(coefs); force(type); force(progress)
+  force(statfun)
   function(b) {
-    res <- safe_refit(refit, make_data(b), coefs, type)
+    res <- safe_refit(refit, make_data(b), coefs, type, statfun)
     if (!is.null(progress)) progress()
     res
   }
@@ -383,9 +415,10 @@ refit_worker <- function(refit, make_data, coefs, type, progress = NULL) {
 # stops as soon as `h` permuted statistics are at least as extreme as the
 # observed one. Without `h`, all B refits are run in a single batch.
 run_sequential <- function(refit, make_data, B, coefs, type, packages,
-                           observed, alternative, h = NULL) {
+                           observed, alternative, h = NULL, statfun = NULL) {
   if (is.null(h)) {
-    res <- run_refits(refit, make_data, B, coefs, type, packages)
+    res <- run_refits(refit, make_data, B, coefs, type, packages,
+                      statfun = statfun)
     res$stopped <- FALSE
     return(res)
   }
@@ -395,7 +428,8 @@ run_sequential <- function(refit, make_data, B, coefs, type, packages,
   status <- character(0)
   repeat {
     idx <- seq.int(done + 1L, min(B, done + batch))
-    res <- run_refits(refit, make_data, B, coefs, type, packages, idx = idx)
+    res <- run_refits(refit, make_data, B, coefs, type, packages, idx = idx,
+                      statfun = statfun)
     stats <- rbind(stats, res$stats)
     status <- c(status, res$status)
     done <- max(idx)
